@@ -21,7 +21,9 @@ This playbook speaks in verbs. The adapters named in the project's manifest impl
 3. **Brainstorm or skip.** Brainstorm with the user (superpowers:brainstorming, here in your chat, never in a worker) only when the ticket lacks acceptance criteria, adds a business rule or data mapping, adds a screen or endpoint, or touches more than one area. Otherwise skip it.
 4. **Plan gate.** Write a short spec and task list (use `pitwall:handoff-template`). Show it to the user and wait for approval. Do not start workers before approval.
 5. **Delegate.** One worker per ticket in a new child worktree, capped at the manifest's `concurrency`. Put the whole spec in the task: the target, the change, what the worker may edit, and the evidence that proves it done. Tell the worker the `setup` and `test` commands from the manifest.
-6. **PR.** The worker opens the PR with `open_pr`. Then `watch_pr`. A CI failure or review comment wakes you: send it to the worker with `orchestration send`, and create a fresh wait after each fix. Stop after the manifest's `max_fix_rounds` and ask the user.
+6. **PR.** The worker opens the PR with `open_pr`. Then `watch_pr`:
+   `orca automations watch-pr <owner/repo>#<n> --bot <your name> --for 2h --prompt "If CI fails or a review arrives, send it to the worker with orchestration send and say what you sent. If merged, close out the ticket. If it is ready to merge, tell the user."`
+   The wait is one-shot: it fires on the first event and is deleted, so create a new one after each fix. A CI failure or review comment wakes you: send it to the worker with `orchestration send`. Stop after the manifest's `max_fix_rounds` and ask the user.
 7. **Report up.** Tell the user the outcome per ticket: PR link, checks, open blockers. Merging is the user's; never merge.
 8. **Close.** `transition_ticket`, `comment_ticket` with the PR link, then let finished workers close.
 
