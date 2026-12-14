@@ -12,7 +12,7 @@ Implements the Pitwall VCS verbs with `gh`.
 | `open_pr` | Use the project's own `pr` skill if it has one; otherwise `gh pr create --body-file <file>` with a body written to a file, never a heredoc. |
 | `get_ci_status` | `gh pr checks <n> --json name,state,bucket,workflow,link`. It exits non-zero while checks fail or are pending even though stdout is valid JSON, and with no checks at all it prints an error instead of JSON: read stdout from the caught error and treat "no checks reported" as an empty list. |
 | `get_review_comments` | `gh api repos/<repo>/pulls/<n>/comments?per_page=100` (inline) and `.../issues/<n>/comments` (conversation). `line` is null when outdated: use `original_line`. |
-| `watch_pr` | Orca's `watch-pr` (see `orca skills get orca-cli --reference references/automations.md`). One wait per PR; it is deleted when it fires or expires, so make a fresh one after every wake, and check `orca automations list` for it before trusting that the PR is watched. |
+| `watch_pr` | Orca's `watch-pr` (see `orca skills get orca-cli --reference references/automations.md`). For a one-off wait only; the manager's standing monitor covers routine PR events. One wait per PR; it is deleted when it fires or expires, so make a fresh one after every wake, and check `orca automations list` for it before trusting that the PR is watched. |
 
 Before relying on events, run `orca automations trigger-options --bot <name>` and confirm the bot's GitHub connector lists the review and CI events. If it does not, tell the user instead of falling back to polling.
 
