@@ -27,7 +27,7 @@ This playbook speaks in verbs. The adapters named in the project's manifest impl
    - End every wake that is not a merge or close by creating a new watch, before you reply.
    - Re-arm after any push you did not start (the user or another agent), and when the deadline fires with no event.
    - Whenever you touch a PR, run `orca automations list`; if it has no watch for that PR, create one and tell the user it had lapsed.
-   - Record the PR, fix round and watch id on your bot item (`orca bot item comment`; if the PR has none, `orca bot item add` one first), so a lapse is visible. A CI failure or review comment wakes you: send it to the worker with `orchestration send`. Stop after the manifest's `max_fix_rounds` and ask the user.
+   - Record the PR, fix round and watch id on your bot item (`orca bot item comment`; find the PR's item with `orca bot item list --all`, since the default list hides Done items, and only if it has none `orca bot item add` one), so a lapse is visible. A CI failure or review comment wakes you: send it to the worker with `orchestration send`. Stop after the manifest's `max_fix_rounds` and ask the user.
 7. **Report up.** Tell the user the outcome per ticket: PR link, checks, open blockers. Merging is the user's; never merge.
 8. **Close.** `transition_ticket`, `comment_ticket` with the PR link, then let finished workers close.
 
