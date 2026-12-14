@@ -1,0 +1,6 @@
+{
+  "name": "pitwall",
+  "description": "Orchestration playbook for Orca: a project manager bot plans tickets, delegates to worker agents, and reports back. Tool-neutral core with per-tool adapters.",
+  "version": "0.1.0",
+  "keywords": ["orchestration", "orca", "workflow", "agents"]
+}

@@ -1,0 +1,15 @@
+# Copy to <repo>/.workflow/project.yaml and fill in.
+vcs: github                # github | gitlab (needs pitwall:vcs-<name>)
+tracker: jira              # jira | linear (needs pitwall:tracker-<name>)
+tracker_key: WHCLK
+tracker_states:
+  in_progress: In Progress
+  in_review: In Review
+branch: feat/<ticket>-<slug>
+base_branch: main
+setup: node .claude/scripts/worktree-db-url.mjs --ensure
+test: pnpm test
+concurrency: 3
+max_fix_rounds: 5
+qa:
+  device_slots: 1          # serialize QA tasks that need a simulator

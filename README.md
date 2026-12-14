@@ -1,0 +1,28 @@
+# pitwall
+
+Orchestration playbook for [Orca](https://orcabuild.com): a manager bot per project directs worker agents, one per ticket. The core is tool-neutral; adapters implement it for each VCS and tracker.
+
+## Layout
+
+- `skills/manager`: the manager bot's playbook.
+- `skills/handoff-template`: task spec and report formats.
+- `skills/vcs-*`, `skills/tracker-*`: adapters. Add `vcs-gitlab` for a GitLab project without touching the others.
+- `templates/project.yaml`: per-project manifest, copied to `<repo>/.workflow/project.yaml`.
+
+## Use in a project
+
+In the project's `.claude/settings.json`:
+
+```json
+"extraKnownMarketplaces": {
+  "pitwall": { "source": { "source": "github", "repo": "<org>/pitwall" } }
+},
+"enabledPlugins": { "pitwall@pitwall": true }
+```
+
+For local development: `/plugin marketplace add <path to this folder>`.
+
+## Rules
+
+- Only generic things live here. Project scripts, device handling and `AGENTS.md` stay in the project.
+- Projects pin a git tag. Bump `version` in both manifests when you release.

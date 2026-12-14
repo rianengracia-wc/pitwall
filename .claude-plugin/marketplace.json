@@ -1,0 +1,13 @@
+{
+  "name": "pitwall",
+  "description": "Pitwall orchestration playbook",
+  "owner": { "name": "Whitecloak" },
+  "plugins": [
+    {
+      "name": "pitwall",
+      "description": "Orchestration playbook for Orca: manager bot, handoffs, and VCS/tracker adapters",
+      "version": "0.1.0",
+      "source": "./"
+    }
+  ]
+}
