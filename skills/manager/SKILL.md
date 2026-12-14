@@ -23,7 +23,11 @@ This playbook speaks in verbs. The adapters named in the project's manifest impl
 5. **Delegate.** One worker per ticket in a new child worktree, capped at the manifest's `concurrency`. Put the whole spec in the task: the target, the change, what the worker may edit, and the evidence that proves it done. Tell the worker the `setup` and `test` commands from the manifest.
 6. **PR.** The worker opens the PR with `open_pr`. Then `watch_pr`:
    `orca automations watch-pr <owner/repo>#<n> --bot <your name> --for 2h --prompt "If CI fails or a review arrives, send it to the worker with orchestration send and say what you sent. If merged, close out the ticket. If it is ready to merge, tell the user."`
-   The wait is one-shot: it fires on the first event and is deleted, so create a new one after each fix. A CI failure or review comment wakes you: send it to the worker with `orchestration send`. Stop after the manifest's `max_fix_rounds` and ask the user.
+   The wait is one-shot: it fires on the first event or the deadline and is then deleted, so a PR is unwatched unless you re-arm it. Keep it armed:
+   - End every wake that is not a merge or close by creating a new watch, before you reply.
+   - Re-arm after any push you did not start (the user or another agent), and when the deadline fires with no event.
+   - Whenever you touch a PR, run `orca automations list`; if it has no watch for that PR, create one and tell the user it had lapsed.
+   - Record the PR, fix round and watch id on your bot item (`orca bot item comment`), so a lapse is visible. A CI failure or review comment wakes you: send it to the worker with `orchestration send`. Stop after the manifest's `max_fix_rounds` and ask the user.
 7. **Report up.** Tell the user the outcome per ticket: PR link, checks, open blockers. Merging is the user's; never merge.
 8. **Close.** `transition_ticket`, `comment_ticket` with the PR link, then let finished workers close.
 
