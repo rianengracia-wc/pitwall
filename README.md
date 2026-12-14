@@ -5,6 +5,7 @@ Orchestration playbook for [Orca](https://orcabuild.com): a manager bot per proj
 ## Layout
 
 - `skills/manager`: the manager bot's playbook.
+- `skills/manager-init`: connects an existing repo to Pitwall (bot, manifest, PR monitor).
 - `skills/handoff-template`: task spec and report formats.
 - `skills/vcs-*`, `skills/tracker-*`: adapters. Add `vcs-gitlab` for a GitLab project without touching the others.
 - `templates/project.yaml`: per-project manifest, copied to `<repo>/.workflow/project.yaml`.
@@ -24,5 +25,6 @@ For local development: `/plugin marketplace add <path to this folder>`.
 
 ## Rules
 
+- One manager bot per project. Workers from several repos mix in one sidebar list under one bot, so each project gets its own bot.
 - Only generic things live here. Project scripts, device handling and `AGENTS.md` stay in the project.
 - Projects pin a git tag. Bump `version` in both manifests when you release.
