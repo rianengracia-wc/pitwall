@@ -18,6 +18,22 @@ test('no prefix falls back from the item status', () => {
   assert.equal(toTickets([item({ status: 'canceled' })], [])[0].state, 'done');
 });
 
+test('no prefix, in-progress or needs-you with a pr link is pr-open; without one it is unchanged; waiting and done stay', () => {
+  const links = [{ kind: 'pr', ref: 'acme/app#7' }];
+  assert.equal(toTickets([item({ status: 'needs_you', links })], [])[0].state, 'pr-open');
+  assert.equal(toTickets([item({ status: 'in_progress', links })], [])[0].state, 'pr-open');
+  assert.equal(toTickets([item({ status: 'needs_you' })], [])[0].state, 'needs-you');
+  assert.equal(toTickets([item({ status: 'waiting', links })], [])[0].state, 'waiting');
+  assert.equal(toTickets([item({ status: 'done', links })], [])[0].state, 'done');
+  assert.equal(toTickets([item({ status: 'needs_you', title: '[waiting] x', links })], [])[0].state, 'waiting');
+});
+
+test('no prefix, a pr link and a live worker is fixing; a dead worker stays pr-open', () => {
+  const links = [{ kind: 'pr', ref: 'acme/app#7' }, { kind: 'dispatch', ref: 'ctx_1' }];
+  assert.equal(toTickets([item({ status: 'in_progress', links })], [{ dispatchId: 'ctx_1', liveness: 'alive' }])[0].state, 'fixing');
+  assert.equal(toTickets([item({ status: 'in_progress', links })], [{ dispatchId: 'ctx_1', liveness: 'exited' }])[0].state, 'pr-open');
+});
+
 test('unknown prefix [wip] is read as no prefix and kept in the title', () => {
   const [t] = toTickets([item({ title: '[wip] x', status: 'planned' })], []);
   assert.equal(t.state, 'planned');
