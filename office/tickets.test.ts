@@ -62,3 +62,11 @@ test('project is the owning bot name without a trailing " bot"; missing owner gi
   assert.equal(toTickets([item({ owner: { name: 'Pitwall Bot' } })], [])[0].project, 'Pitwall');
   assert.equal(toTickets([item({})], [])[0].project, 'unknown');
 });
+
+test('since is the wait start for waiting items, else updatedAt; waitNote only when waiting, first line', () => {
+  const w = { text: 'Owner left PR open\nmore', at: 50 };
+  const [a, b, c] = toTickets([item({ status: 'waiting', wait: w, updatedAt: 99 }), item({ status: 'in-progress', wait: w, updatedAt: 99 }), item({ status: 'done' })], []);
+  assert.deepEqual([a.since, a.waitNote], [50, 'Owner left PR open']);
+  assert.deepEqual([b.since, b.waitNote], [99, undefined]);
+  assert.deepEqual([c.since, c.waitNote], [undefined, undefined]);
+});

@@ -1,7 +1,7 @@
 export type State = 'planned' | 'in-progress' | 'fixing' | 'qa' | 'pr-open' | 'waiting' | 'needs-you' | 'done';
-export type Ticket = { id: string; project: string; title: string; state: State; prUrl?: string; workerAlive: boolean; fixRound?: number };
+export type Ticket = { id: string; project: string; title: string; state: State; prUrl?: string; workerAlive: boolean; fixRound?: number; since?: number; waitNote?: string };
 
-type Item = { uid: string; owner?: { name?: string }; title: string; status: string; description?: string | null; links?: { kind: string; ref: string }[] };
+type Item = { uid: string; owner?: { name?: string }; title: string; status: string; description?: string | null; links?: { kind: string; ref: string }[]; wait?: { text?: string; at?: number } | null; updatedAt?: number };
 type Worker = { dispatchId: string; liveness: string; state?: string };
 
 const FROM_STATUS: Record<string, State> = {
@@ -24,6 +24,9 @@ export function toTickets(items: unknown[], workers: unknown[]): Ticket[] {
       prUrl: pr && (/^https?:\/\//.test(pr) ? pr : /^[\w.-]+\/[\w.-]+#\d+$/.test(pr) ? pr.replace('#', '/pull/').replace(/^/, 'https://github.com/') : undefined),
       workerAlive,
       fixRound: round ? Number(round) : undefined,
+      // items carry no status-changed time: a wait's start for waiting items, else the last update
+      since: (status === 'waiting' ? i.wait?.at : undefined) ?? i.updatedAt,
+      waitNote: status === 'waiting' ? i.wait?.text?.split('\n')[0] : undefined,
     };
   });
 }

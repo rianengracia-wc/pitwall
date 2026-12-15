@@ -296,5 +296,43 @@
   "createdAt": 1797303266222,
   "updatedAt": 1797303311131,
   "closedAt": null
+ },
+ {
+  "uid": "w1",
+  "number": 43,
+  "owner": {
+   "botId": "f375a54c-a8bc-4689-bd9f-c2ada8127f80",
+   "name": "Pitwall Bot"
+  },
+  "assignee": {
+   "kind": "bot",
+   "botId": "f375a54c-a8bc-4689-bd9f-c2ada8127f80",
+   "name": "Pitwall Bot"
+  },
+  "title": "Waiting on a PR",
+  "description": null,
+  "doneMeans": "pitwall-sandbox-2 bot exists with GitHub connected and its PR monitor created",
+  "status": "waiting",
+  "chat": {
+   "id": "3322dd02-6454-4a6b-964d-ea3df0c32dca",
+   "kind": "home",
+   "title": "Home"
+  },
+  "madeBy": null,
+  "question": null,
+  "closeNote": null,
+  "wait": {
+   "text": "Owner left PR #6 open; PR monitor wakes on merge or close",
+   "at": 1797321585425
+  },
+  "links": [],
+  "version": 6,
+  "lastEventId": "e444",
+  "othersLastEventId": "e444",
+  "snoozedUntil": null,
+  "lastActivityAt": 1797303311131,
+  "createdAt": 1797303266222,
+  "updatedAt": 1797303311131,
+  "closedAt": null
  }
 ]
