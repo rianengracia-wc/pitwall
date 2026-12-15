@@ -46,3 +46,17 @@ The first version (one plain HTML file, three.js from a CDN, flat zone plates) r
 - Look: environment lighting, bloom on neon, soft shadows, real walls and a skyline. A "low quality" switch turns bloom and shadows off.
 - Stages: 1 foundation and port, 2 characters, 3 set pieces and environment, 4 polish.
 - Honest limit: built from shapes and a few free models, not a shipped-game art pipeline. The owner reviews each stage by eye.
+
+## Revision 3: a real war map instead of rooms
+The walled-rooms version (flat plane, 8 boxy rooms) reads as a board, not a map. The owner wants a large 3D war setting with terrain and obstacles.
+
+- Map: about 300 by 200 units. A real heightmap terrain (hills, a ridge, a plateau, a river valley, craters, carved trench lines). Agents stand on the ground height.
+- Positions, one per state: planned = fort HQ on a plateau with a map table; building = trench network and supply yard (generators, crates); qa = ruined town with a sandbag firing range and targets; needs-you = ridge radio mast and overwatch bunker with a red alarm light; fixing = repair depot with a wrecked vehicle; pr-open = checkpoint on the road with a boom arm and a bridge; waiting = rest camp with tents and a fire; done = landing zone with a helipad.
+- Obstacles: ruins, barbed wire, tank traps, sandbag lines, wrecked vehicles, dead trees, boulders, bunkers. Each has a footprint used for routing.
+- Movement: a road and trench graph joins the positions. Agents walk along it, on the terrain height, and use the Soldier's Run clip for long legs. A test proves no route crosses an obstacle footprint.
+- Camera: orbit, pan and zoom down to near ground level; click-to-focus and reset stay; a minimap shows the whole map.
+- Atmosphere: fire with smoke, embers, distant fires and smoke columns, dusk light, a smoky sky. The low-quality switch turns effects and shadows off.
+- Assets: CC0 from Poly Haven (terrain textures, trees, rocks, modular buildings and fort, fences, barriers, barrels, crates, lamps, an HDRI), shrunk before committing. Vehicles and wrecks are built from shapes (no free military vehicles there).
+- Kept unchanged: the data feed, state mapping, project filter, side panel, card, scoreboard, empty and error banners, flat-list fallback, and the Soldier model with its pose overlays.
+- Replaced: the walled-room layout (`WALLS`, `PROPS`, `ZONES`, `route`) and the Environment and Sets components.
+- Honest limits: procedural plus free assets, not a shipped-game look; a large map needs the low-quality mode on a slow laptop; the owner judges layout and feel from renders after each stage.
