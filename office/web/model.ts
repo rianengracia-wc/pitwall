@@ -5,7 +5,8 @@ import { isWater, slopeAt } from './world/terrain.ts';
 export { ZONES };
 export const DONE_CAP = 8;
 export const ORDER: State[] = ['planned', 'building', 'fixing', 'qa', 'pr-open', 'waiting', 'needs-you', 'done'];
-export const PALETTE = ['#FF4655', '#17E0B5', '#FFD34E', '#5B8DEF', '#C77DFF', '#FF9F43'];
+// Project colours: none of these is a state colour (see colors.ts), so a colour on a tag or panel header never reads as a state.
+export const PALETTE = ['#F2EFE6', '#C08457', '#E5989B', '#9A8C98', '#D4E157', '#6D597A'];
 
 export function slots(tickets: Ticket[]): Map<string, { state: State; index: number }> {
   const next: Partial<Record<State, number>> = {}, out = new Map<string, { state: State; index: number }>();

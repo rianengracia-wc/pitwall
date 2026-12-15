@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { STATE_COLOR } from './colors.ts';
+import { PALETTE } from './model.ts';
 import { PLACES, summarize, feedFor, pushFeed, labelFade, nearest, type FeedItem } from './legend.ts';
 import type { State, Ticket } from '../tickets.ts';
 
@@ -77,4 +78,19 @@ test('labelFade follows the distance rules and never increases with distance', (
 test('nearest returns the n closest items in order', () => {
   const items = [{ x: 10, z: 0 }, { x: 1, z: 0 }, { x: 5, z: 0 }, { x: 3, z: 0 }];
   assert.deepEqual(nearest(items, [0, 0], 2).map((i) => i.x), [1, 3]);
+});
+
+test('a ticket that goes back to an earlier state still gets its own feed line', () => {
+  let feed: FeedItem[] = [];
+  feed = pushFeed(feed, feedFor([t('1', 'building')], [t('1', 'waiting')], 1));
+  feed = pushFeed(feed, feedFor([t('1', 'waiting')], [t('1', 'building')], 2));
+  feed = pushFeed(feed, feedFor([t('1', 'building')], [t('1', 'waiting')], 3));
+  assert.equal(feed.length, 3);
+  assert.equal(new Set(feed.map((i) => i.id)).size, 3);
+});
+
+test('project colours never reuse a state colour', () => {
+  const states = new Set(Object.values(STATE_COLOR).map((c) => c.toLowerCase()));
+  for (const c of PALETTE) assert.equal(states.has(c.toLowerCase()), false, c);
+  assert.equal(new Set(PALETTE.map((c) => c.toLowerCase())).size, PALETTE.length);
 });

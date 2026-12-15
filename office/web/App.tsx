@@ -26,12 +26,12 @@ export function App() {
   const gl = useMemo(hasWebGL, []), [failed, setFailed] = useState(false), canvas = gl && !failed;   // a scene that throws falls back to the flat list
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(id); }, []);
   const [labels, setLabels] = useState(() => { try { return localStorage.getItem('office-labels') !== 'off'; } catch { return true; } });
-  const [legend, setLegend] = useState(false), [feed, setFeed] = useState<FeedItem[]>([]), prev = useRef<Ticket[] | null>(null);
+  const [legend, setLegend] = useState(false), [feed, setFeed] = useState<FeedItem[]>([]), prev = useRef<Ticket[] | null>(null), seq = useRef(0);
   const toggleLabels = () => setLabels((l) => { try { localStorage.setItem('office-labels', l ? 'off' : 'on'); } catch { /* not remembered */ } return !l; });
   const go = (x: number, z: number) => { setPicked(null); setFly((f) => ({ x, z, n: (f?.n ?? 0) + 1 })); };
   useEffect(() => {
     if (updatedAt === null) return;
-    const items = feedFor(prev.current, tickets); prev.current = tickets;
+    const items = feedFor(prev.current, tickets, ++seq.current); prev.current = tickets;
     if (items.length) setFeed((f) => pushFeed(f, items));
   }, [tickets, updatedAt]);
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key.toLowerCase() === 'l' && !e.metaKey && !e.ctrlKey && !e.altKey) setLegend((o) => !o); }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, []);

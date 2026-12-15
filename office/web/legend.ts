@@ -18,10 +18,10 @@ export function summarize(tickets: Ticket[]): Record<State, { count: number; ali
 export type FeedItem = { id: string; text: string; state: State; ticketId: string };
 
 /** Plain-language lines for what changed between two polls. Empty on first load (prev is null) and when nothing changed. */
-export function feedFor(prev: Ticket[] | null, next: Ticket[]): FeedItem[] {
+export function feedFor(prev: Ticket[] | null, next: Ticket[], seq = 0): FeedItem[] {
   if (!prev) return [];
   const before = new Map(prev.map((t) => [t.id, t])), out: FeedItem[] = [];
-  const item = (t: Ticket, text: string): FeedItem => ({ id: `${t.id}:${t.state}:${t.fixRound ?? 0}`, text, state: t.state, ticketId: t.id });
+  const item = (t: Ticket, text: string): FeedItem => ({ id: `${seq}:${t.id}`, text, state: t.state, ticketId: t.id });   // seq makes each poll's lines unique, so a ticket that returns to an earlier state is not dropped
   for (const t of next) {
     const p = before.get(t.id), place = PLACES[t.state];
     if (!p) out.push(item(t, `${t.title} appeared at ${place.name}`));
