@@ -1,6 +1,6 @@
 # Working on pitwall
 
-This repo is the plugin, not a project. It is skills and a manifest template; there is no app code.
+This repo is the plugin, not a project. It is skills and a manifest template. The one exception is `office/`, a local tool (`npm run board`, tests with `npx tsx --test office/*.test.ts`) that draws ticket state as a 3D scene; it is not part of the plugin's skills.
 
 - `skills/<name>/SKILL.md` is the product. A skill's `name:` must equal its folder, and it needs a `description:`. `npm run validate` (`scripts/validate.ts`) checks that and that both manifests share one `version`.
 - Only generic things live here. Project scripts, device handling and a project's own `AGENTS.md` stay in the project.
