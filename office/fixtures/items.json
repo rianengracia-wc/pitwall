@@ -1,0 +1,230 @@
+[
+ {
+  "uid": "d77efeb2-cbfd-4ed9-b62d-3b6adf83894d",
+  "number": 42,
+  "owner": {
+   "botId": "f375a54c-a8bc-4689-bd9f-c2ada8127f80",
+   "name": "Pitwall Bot"
+  },
+  "assignee": {
+   "kind": "bot",
+   "botId": "f375a54c-a8bc-4689-bd9f-c2ada8127f80",
+   "name": "Pitwall Bot"
+  },
+  "title": "Pitwall init: pitwall-sandbox-2 (fourth run)",
+  "description": null,
+  "doneMeans": "pitwall-sandbox-2 bot exists with GitHub connected and its PR monitor created",
+  "status": "done",
+  "chat": {
+   "id": "3322dd02-6454-4a6b-964d-ea3df0c32dca",
+   "kind": "home",
+   "title": "Home"
+  },
+  "madeBy": null,
+  "question": null,
+  "closeNote": "Owner approved; monitor verified; the bot owns the remaining wait.",
+  "wait": null,
+  "links": [],
+  "version": 6,
+  "lastEventId": "e444",
+  "othersLastEventId": "e444",
+  "snoozedUntil": null,
+  "lastActivityAt": 1797303311131,
+  "createdAt": 1797303266222,
+  "updatedAt": 1797303311131,
+  "closedAt": 1797303311131
+ },
+ {
+  "uid": "95ab439e-a4d4-4713-8626-34b03832f3f1",
+  "number": 39,
+  "owner": {
+   "botId": "f375a54c-a8bc-4689-bd9f-c2ada8127f80",
+   "name": "Pitwall Bot"
+  },
+  "assignee": {
+   "kind": "bot",
+   "botId": "f375a54c-a8bc-4689-bd9f-c2ada8127f80",
+   "name": "Pitwall Bot"
+  },
+  "title": "Pitwall init: pitwall-sandbox-2 (third run)",
+  "description": null,
+  "doneMeans": "pitwall-sandbox-2 bot exists with GitHub connected and its PR monitor created",
+  "status": "done",
+  "chat": {
+   "id": "3322dd02-6454-4a6b-964d-ea3df0c32dca",
+   "kind": "home",
+   "title": "Home"
+  },
+  "madeBy": null,
+  "question": null,
+  "closeNote": null,
+  "wait": null,
+  "links": [],
+  "version": 9,
+  "lastEventId": "e428",
+  "othersLastEventId": "e428",
+  "snoozedUntil": null,
+  "lastActivityAt": 1797302579805,
+  "createdAt": 1797302249897,
+  "updatedAt": 1797302579805,
+  "closedAt": 1797302579805
+ },
+ {
+  "uid": "7a113edf-cbe1-4c81-8c4b-1a575c1113de",
+  "number": 38,
+  "owner": {
+   "botId": "f375a54c-a8bc-4689-bd9f-c2ada8127f80",
+   "name": "Pitwall Bot"
+  },
+  "assignee": {
+   "kind": "bot",
+   "botId": "f375a54c-a8bc-4689-bd9f-c2ada8127f80",
+   "name": "Pitwall Bot"
+  },
+  "title": "Pitwall init: pitwall-sandbox-2 (second run)",
+  "description": "Repo rianengracia-wc/pitwall-sandbox-2. Manifest on develop present. Old monitor removed. Needs bot, GitHub connector, then monitor.",
+  "doneMeans": "pitwall-sandbox-2 bot exists with GitHub connected and its PR monitor created",
+  "status": "done",
+  "chat": {
+   "id": "3322dd02-6454-4a6b-964d-ea3df0c32dca",
+   "kind": "home",
+   "title": "Home"
+  },
+  "madeBy": null,
+  "question": null,
+  "closeNote": "Only the finished recheck run itself (this run) was linked.",
+  "wait": null,
+  "links": [
+   {
+    "kind": "automation",
+    "ref": "9d5c0f69-c41e-4fc5-9863-fb2b3ca592f3",
+    "name": null,
+    "active": false
+   }
+  ],
+  "version": 10,
+  "lastEventId": "e412",
+  "othersLastEventId": "e412",
+  "snoozedUntil": null,
+  "lastActivityAt": 1797292861482,
+  "createdAt": 1797266962363,
+  "updatedAt": 1797292893610,
+  "closedAt": 1797292861482
+ },
+ {
+  "uid": "3c1b063b-e6e6-4bc6-990e-2716601e8c37",
+  "number": 35,
+  "owner": {
+   "botId": "f375a54c-a8bc-4689-bd9f-c2ada8127f80",
+   "name": "Pitwall Bot"
+  },
+  "assignee": {
+   "kind": "bot",
+   "botId": "f375a54c-a8bc-4689-bd9f-c2ada8127f80",
+   "name": "Pitwall Bot"
+  },
+  "title": "Pitwall init: pitwall-sandbox-2",
+  "description": "Repo rianengracia-wc/pitwall-sandbox-2. Manifest already on develop. PR monitor already exists. Manager bot missing.",
+  "doneMeans": "pitwall-sandbox-2 bot exists, owns the PR monitor, and the repo manifest is confirmed",
+  "status": "done",
+  "chat": {
+   "id": "3322dd02-6454-4a6b-964d-ea3df0c32dca",
+   "kind": "home",
+   "title": "Home"
+  },
+  "madeBy": null,
+  "question": null,
+  "closeNote": null,
+  "wait": null,
+  "links": [
+   {
+    "kind": "automation",
+    "ref": "ef5200d5-18a8-4b9f-95b4-6ff26d9429c7",
+    "name": null,
+    "active": false
+   },
+   {
+    "kind": "automation",
+    "ref": "d35ad772-0327-4c9c-a423-9a81e0d5194e",
+    "name": null,
+    "active": false
+   }
+  ],
+  "version": 31,
+  "lastEventId": "e402",
+  "othersLastEventId": "e402",
+  "snoozedUntil": null,
+  "lastActivityAt": 1797266908253,
+  "createdAt": 1797265717876,
+  "updatedAt": 1797266920928,
+  "closedAt": 1797266908253
+ },
+ {
+  "uid": "d6e65c81-2788-4fc0-9b0e-d3138313de12",
+  "number": 37,
+  "owner": {
+   "botId": "f375a54c-a8bc-4689-bd9f-c2ada8127f80",
+   "name": "Pitwall Bot"
+  },
+  "assignee": {
+   "kind": "bot",
+   "botId": "f375a54c-a8bc-4689-bd9f-c2ada8127f80",
+   "name": "Pitwall Bot"
+  },
+  "title": "Fix manager-init: hand GitHub offer to new bot",
+  "description": null,
+  "doneMeans": "PR open and checks green on pitwall repo making manager-init offer GitHub via the new bot before creating the monitor",
+  "status": "done",
+  "chat": {
+   "id": "3322dd02-6454-4a6b-964d-ea3df0c32dca",
+   "kind": "home",
+   "title": "Home"
+  },
+  "madeBy": null,
+  "question": null,
+  "closeNote": null,
+  "wait": null,
+  "links": [
+   {
+    "kind": "dispatch",
+    "ref": "ctx_d309cf9aaf6c",
+    "latest": null,
+    "title": "Task: make pitwall:manager-init hand GitHub to the new bot",
+    "state": "completed",
+    "agent": "claude",
+    "host": null,
+    "startedAt": 1797266831000,
+    "settledAt": 1797266859524,
+    "report": {
+     "subject": "PR #9 open: manager-init hands GitHub to new bot",
+     "body": "Opened https://github.com/rianengracia-wc/pitwall/pull/9 (one commit, based on main) rewriting step 2's GitHub connector paragraph in skills/manager-init/SKILL.md: if trigger-options shows no GitHub connector, send the new bot the handoff (no --item) to run orca bot connectors --offer github, hold step 4 until github.* events are listed, and use a one-time --once recheck instead of polling; step 5 report now names the Connect card as a blocker. fix/manager-init-verify was already merged into main (PR #8) so no overlap, but this replaces its connector paragraph; develop is behind main so I branched from main. No checks are configured and no reviews yet, so I have not watched anything; I did not merge."
+    },
+    "reason": null,
+    "pr": null
+   },
+   {
+    "kind": "pr",
+    "ref": "rianengracia-wc/pitwall#9",
+    "pr": {
+     "shown": true,
+     "ref": "rianengracia-wc/pitwall#9",
+     "number": 9,
+     "url": "https://github.com/rianengracia-wc/pitwall/pull/9",
+     "state": "merged",
+     "checks": "success",
+     "review": null,
+     "title": "docs: manager-init hands GitHub connector to the new bot",
+     "checkedAt": 1797292894851
+    }
+   }
+  ],
+  "version": 7,
+  "lastEventId": "e399",
+  "othersLastEventId": "e398",
+  "snoozedUntil": null,
+  "lastActivityAt": 1797266907680,
+  "createdAt": 1797266829422,
+  "updatedAt": 1797266907680,
+  "closedAt": 1797266907680
+ }
+]

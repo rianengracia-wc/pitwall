@@ -1,0 +1,62 @@
+[
+ {
+  "dispatchId": "ctx_d309cf9aaf6c",
+  "taskId": "task_23386adfc484",
+  "state": "succeeded",
+  "liveness": "exited",
+  "terminal": "structworker_96d259d4-0495-4674-a8d5-26cc59baf829",
+  "terminalState": "released",
+  "workspace": "6ace0ade-140c-49b8-adae-d0e013c89ac8::/Users/rianengracia/orca/workspaces/pitwall/snaggletooth",
+  "host": "local"
+ },
+ {
+  "dispatchId": "ctx_7664a8fd9eb8",
+  "taskId": "task_e6a51596d34a",
+  "state": "succeeded",
+  "liveness": "exited",
+  "terminal": "structworker_9b22242c-3ba2-4e37-ad09-843a10dc57fd",
+  "terminalState": "released",
+  "workspace": "6ace0ade-140c-49b8-adae-d0e013c89ac8::/Users/rianengracia/orca/workspaces/pitwall/pitwall-manager-init",
+  "host": "local"
+ },
+ {
+  "dispatchId": "ctx_ef7a55463810",
+  "taskId": "task_6d68557b35bf",
+  "state": "succeeded",
+  "liveness": "exited",
+  "terminal": "structworker_5dc99a08-3ed5-45b6-8d53-9a2f955602e3",
+  "terminalState": "released",
+  "workspace": "44ff6807-25ab-4f87-aae3-3fad8903bfbc::/Users/rianengracia/orca/workspaces/pitwall-sandbox/sandbox1-abs",
+  "host": "local"
+ },
+ {
+  "dispatchId": "ctx_61cc0fbe7f95",
+  "taskId": "task_bcd970d6604c",
+  "state": "succeeded",
+  "liveness": "exited",
+  "terminal": "structworker_4f92ed79-ed18-439e-96b0-a1b437170f28",
+  "terminalState": "released",
+  "workspace": "036fee78-225b-4fe5-823f-46ca5480e88d::/Users/rianengracia/orca/workspaces/pitwall-sandbox-2/sandbox2-subtract",
+  "host": "local"
+ },
+ {
+  "dispatchId": "ctx_20ab92296a48",
+  "taskId": "task_a3773bcd1d6d",
+  "state": "succeeded",
+  "liveness": "exited",
+  "terminal": "structworker_d5ed6a3b-b31c-40d7-9c6d-1415d815f66d",
+  "terminalState": "released",
+  "workspace": "44ff6807-25ab-4f87-aae3-3fad8903bfbc::/Users/rianengracia/orca/workspaces/pitwall-sandbox/stats-index",
+  "host": "local"
+ },
+ {
+  "dispatchId": "ctx_e20986a50969",
+  "taskId": "task_b33269567a7c",
+  "state": "succeeded",
+  "liveness": "exited",
+  "terminal": "structworker_5e5e4659-0494-4d40-9caf-786ba188140b",
+  "terminalState": "released",
+  "workspace": "44ff6807-25ab-4f87-aae3-3fad8903bfbc::/Users/rianengracia/orca/workspaces/pitwall-sandbox/stats-standardDeviation",
+  "host": "local"
+ }
+]
