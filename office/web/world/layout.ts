@@ -18,7 +18,7 @@ export const ROAD_EDGES: [string, string][] = [
   ['ybuild', 'M1'], ['M1', 'check'], ['check', 'b1'], ['b1', 'b2'], ['check', 'N4'],
   ['b2', 'S1'], ['S1', 'camp'], ['b2', 'S2'], ['S2', 'depot'], ['S2', 'S3'], ['S3', 'lz'],
 ];
-export const ANCHOR: Record<State, string> = { planned: 'hq', 'needs-you': 'ridge', qa: 'town', building: 'ybuild', 'pr-open': 'check', fixing: 'depot', waiting: 'camp', done: 'lz' };
+export const ANCHOR: Record<State, string> = { planned: 'hq', 'needs-you': 'ridge', qa: 'town', 'in-progress': 'ybuild', 'pr-open': 'check', fixing: 'depot', waiting: 'camp', done: 'lz' };
 
 // A small seeded generator keeps the layout identical on every load, so renders and tests agree.
 function rng(seed: number) { let a = seed; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }

@@ -9,7 +9,7 @@ const t = (id: string, state: State, extra: Partial<Ticket> = {}): Ticket => ({ 
 const STATES = Object.keys(STATE_COLOR) as State[];
 
 test('the eight state colours are exact and distinct', () => {
-  assert.deepEqual(STATE_COLOR, { planned: '#5B8DEF', building: '#17E0B5', fixing: '#FF9F43', qa: '#FF4655', 'pr-open': '#C77DFF', waiting: '#8aa0b4', 'needs-you': '#FFD34E', done: '#7BD88F' });
+  assert.deepEqual(STATE_COLOR, { planned: '#5B8DEF', 'in-progress': '#17E0B5', fixing: '#FF9F43', qa: '#FF4655', 'pr-open': '#C77DFF', waiting: '#8aa0b4', 'needs-you': '#FFD34E', done: '#7BD88F' });
   assert.equal(new Set(Object.values(STATE_COLOR)).size, 8);
 });
 
@@ -17,7 +17,7 @@ test('places carry the exact names and plain words', () => {
   assert.deepEqual(PLACES.qa, { name: 'QA RANGE', plain: 'testing' });
   assert.deepEqual(PLACES.fixing, { name: 'REPAIR DEPOT', plain: 'fixing' });
   assert.deepEqual(PLACES.planned, { name: 'COMMAND POST', plain: 'planning' });
-  assert.deepEqual(PLACES.building, { name: 'SUPPLY YARD', plain: 'building' });
+  assert.deepEqual(PLACES['in-progress'], { name: 'SUPPLY YARD', plain: 'in progress' });
   assert.deepEqual(PLACES['pr-open'], { name: 'CHECKPOINT', plain: 'in review' });
   assert.deepEqual(PLACES.waiting, { name: 'REST AREA', plain: 'in review / waiting' });
   assert.deepEqual(PLACES['needs-you'], { name: 'ALERT MAST', plain: 'needs you' });
@@ -39,7 +39,7 @@ test('feedFor is empty on first load and when nothing changed', () => {
 });
 
 test('a state change gives exactly one line naming the place', () => {
-  const f = feedFor([t('1', 'building')], [t('1', 'qa')]);
+  const f = feedFor([t('1', 'in-progress')], [t('1', 'qa')]);
   assert.equal(f.length, 1);
   assert.equal(f[0].text, '1 moved to QA RANGE (testing)');
   assert.equal(f[0].state, 'qa');
@@ -82,9 +82,9 @@ test('nearest returns the n closest items in order', () => {
 
 test('a ticket that goes back to an earlier state still gets its own feed line', () => {
   let feed: FeedItem[] = [];
-  feed = pushFeed(feed, feedFor([t('1', 'building')], [t('1', 'waiting')], 1));
-  feed = pushFeed(feed, feedFor([t('1', 'waiting')], [t('1', 'building')], 2));
-  feed = pushFeed(feed, feedFor([t('1', 'building')], [t('1', 'waiting')], 3));
+  feed = pushFeed(feed, feedFor([t('1', 'in-progress')], [t('1', 'waiting')], 1));
+  feed = pushFeed(feed, feedFor([t('1', 'waiting')], [t('1', 'in-progress')], 2));
+  feed = pushFeed(feed, feedFor([t('1', 'in-progress')], [t('1', 'waiting')], 3));
   assert.equal(feed.length, 3);
   assert.equal(new Set(feed.map((i) => i.id)).size, 3);
 });

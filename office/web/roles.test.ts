@@ -24,7 +24,7 @@ test('qa and pr-open carry a rifle, planned carries a pistol and a clipboard', (
 
 test('roles by state match the table', () => {
   const kinds = Object.fromEntries(states.map((s) => [s, roleFor(s, 0).kind]));
-  assert.deepEqual(kinds, { planned: 'officer', building: 'engineer', fixing: 'medic', qa: 'rifleman', 'pr-open': 'guard', waiting: 'civilian', 'needs-you': 'operator', done: 'celebrant' });
+  assert.deepEqual(kinds, { planned: 'officer', 'in-progress': 'engineer', fixing: 'medic', qa: 'rifleman', 'pr-open': 'guard', waiting: 'civilian', 'needs-you': 'operator', done: 'celebrant' });
 });
 
 test('civilians alternate body by index and carry no gear', () => {

@@ -7,8 +7,8 @@ const state = (o: Record<string, unknown>, workers: unknown[] = []) => toTickets
 
 test('state comes from item status, in either spelling', () => {
   assert.equal(state({ status: 'planned' }), 'planned');
-  assert.equal(state({ status: 'in-progress' }), 'building');
-  assert.equal(state({ status: 'in_progress' }), 'building');
+  assert.equal(state({ status: 'in-progress' }), 'in-progress');
+  assert.equal(state({ status: 'in_progress' }), 'in-progress');
   assert.equal(state({ status: 'waiting' }), 'waiting');
   assert.equal(state({ status: 'needs-you' }), 'needs-you');
   assert.equal(state({ status: 'needs_you' }), 'needs-you');
@@ -26,20 +26,22 @@ test('a pr link or a title prefix never changes the state; the title is kept as 
   assert.equal(t.title, '[qa] Add stats');
 });
 
-test('in-progress with a live linked worker is fixing; a dead worker stays building; other statuses ignore the worker', () => {
+test('in-progress is one state whether or not a worker is linked', () => {
   const links = [{ kind: 'dispatch', ref: 'ctx_1' }];
-  assert.equal(state({ status: 'in_progress', links }, [{ dispatchId: 'ctx_1', liveness: 'alive' }]), 'fixing');
-  assert.equal(state({ status: 'in_progress', links }, [{ dispatchId: 'ctx_1', liveness: 'exited' }]), 'building');
-  assert.equal(state({ status: 'waiting', links }, [{ dispatchId: 'ctx_1', liveness: 'alive' }]), 'waiting');
+  assert.equal(state({ status: 'in_progress', links }, [{ dispatchId: 'ctx_1', liveness: 'live', state: 'ready' }]), 'in-progress');
+  assert.equal(state({ status: 'in_progress', links }, [{ dispatchId: 'ctx_1', liveness: 'exited' }]), 'in-progress');
+  assert.equal(state({ status: 'waiting', links }, [{ dispatchId: 'ctx_1', liveness: 'live' }]), 'waiting');
 });
 
-test('worker is alive when its linked dispatch has not exited; PR url comes from the pr link', () => {
+test('worker is active only while its linked dispatch is live and not finished; PR url comes from the pr link', () => {
   const links = [{ kind: 'dispatch', ref: 'ctx_1' }, { kind: 'pr', ref: 'acme/app#7' }];
-  const alive = toTickets([item({ links })], [{ dispatchId: 'ctx_1', liveness: 'alive' }])[0];
+  const alive = toTickets([item({ links })], [{ dispatchId: 'ctx_1', liveness: 'live', state: 'ready' }])[0];
   assert.equal(alive.workerAlive, true);
   assert.equal(alive.prUrl, 'https://github.com/acme/app/pull/7');
   const gone = toTickets([item({ links })], [{ dispatchId: 'ctx_1', liveness: 'exited' }])[0];
   assert.equal(gone.workerAlive, false);
+  const done = toTickets([item({ links })], [{ dispatchId: 'ctx_1', liveness: 'live', state: 'succeeded' }])[0];
+  assert.equal(done.workerAlive, false);
 });
 
 test('fix round is read from the description', () => {

@@ -16,8 +16,8 @@ test('stepToward arrives without overshooting', () => {
 });
 
 test('poseFor gives each state its action, and a rest when no worker is alive', () => {
-  assert.equal(poseFor('building', true), 'type');
-  assert.equal(poseFor('building', false), 'rest');
+  assert.equal(poseFor('in-progress', true), 'type');
+  assert.equal(poseFor('in-progress', false), 'rest');
   assert.equal(poseFor('fixing', true), 'hammer');
   assert.equal(poseFor('qa', true), 'aim');
   assert.equal(poseFor('planned', true), 'point');
