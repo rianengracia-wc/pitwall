@@ -5,6 +5,7 @@ import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import type { Group, Mesh, Object3D } from 'three';
 import type { Ticket } from '../../tickets.ts';
 import { poseFor, stepToward } from './actors.ts';
+import { route } from './path.ts';
 import { applyOffsets, offsetsFor } from './poses.ts';
 
 const URL = '/models/Soldier.glb', SCALE = 1.6, SPEED = 4.5;
@@ -15,7 +16,7 @@ export type PersonProps = { ticket: Ticket; tint: string; start: [number, number
 function Rigged({ ticket, tint, start, target, leaving, onGone, poseOverride }: PersonProps) {
   const gltf = useGLTF(URL);
   const body = useMemo(() => clone(gltf.scene), [gltf.scene]);
-  const root = useRef<Group>(null), pos = useRef<[number, number]>(start), face = useRef(0), clock = useRef(Math.random() * 6), current = useRef('Idle');
+  const root = useRef<Group>(null), pos = useRef<[number, number]>(start), path = useRef(route(start, target)), goal = useRef(String(target)), face = useRef(0), clock = useRef(Math.random() * 6), current = useRef('Idle');
   const { actions } = useAnimations(gltf.animations, root);
   const bones = useMemo(() => Object.fromEntries(BONE_NAMES.map((n) => [n, body.getObjectByName('mixamorig' + n) as Object3D | undefined])), [body]);
 
@@ -24,7 +25,10 @@ function Rigged({ ticket, tint, start, target, leaving, onGone, poseOverride }: 
 
   useFrame((_, dt) => {
     const g = root.current; if (!g) return;
-    const r = stepToward(pos.current, target, Math.min(dt, 0.1), SPEED);
+    if (goal.current !== String(target)) { goal.current = String(target); path.current = route(pos.current, target); }
+    const hop = stepToward(pos.current, path.current[0], Math.min(dt, 0.1), SPEED);
+    if (hop.arrived && path.current.length > 1) path.current.shift();
+    const r = { ...hop, arrived: hop.arrived && path.current.length === 1 };
     pos.current = r.pos;
     const pose = poseOverride ?? poseFor(ticket.state, ticket.workerAlive);
     const want = r.arrived ? 'Idle' : 'Walk';

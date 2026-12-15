@@ -13,9 +13,10 @@ export function slots(tickets: Ticket[]): Map<string, { state: State; index: num
   return out;
 }
 
+// shortcut: nine spots per room, then a second layer offset 0.6 (ids 18+ share it); upgrade if a room ever holds more than 18 agents
 export function stationFor(state: State, index: number): [number, number] {
-  const [x, z] = ZONES[state];
-  return [x - 2.4 + (index % 3) * 2.4, z - 1.9 + Math.floor(index / 3) * 2];
+  const [x, z] = ZONES[state], k = index % 9, layer = Math.min(1, Math.floor(index / 9));
+  return [x - 2.4 + (k % 3) * 2.4 + layer * 0.6, z - 1.9 + Math.floor(k / 3) * 2 + layer * 0.5];
 }
 
 const STEP: Record<State, 0 | 1 | 2 | 3 | 4> = { planned: 0, building: 1, fixing: 1, qa: 2, 'pr-open': 3, waiting: 3, 'needs-you': 3, done: 4 };
