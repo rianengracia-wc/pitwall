@@ -14,12 +14,13 @@
 
 - Every agent still stands for one ticket; roles come from the ticket state only.
 - Enemies: at most 12 in total; one raider per fix round of a `fixing` ticket (at least 1, at most 4 per ticket); one scout per `needs-you` ticket. Dark uniforms, no tag, no state colour, never in the scoreboard, panel or minimap ticket dots.
-- Ambient extras (tanks, helicopter, jeep, queued civilians): at most 14, no tag, dimmed, not counted anywhere; none in low quality. Enemies show in low quality too, without effects.
+- Ambient extras (tanks, helicopter, jeep, queued civilians): at most 20, no tag, dimmed, not counted anywhere; none in low quality. Enemies show in low quality too, without effects.
 - Models: Soldier for male roles; `Michelle.glb` for medics and civilians, reusing the Soldier's Idle, Walk and Run clips (same `mixamorig:` bone names). If the reuse fails, those roles use the Soldier body.
 - New assets are CC0 from Poly Haven (`bolt_action_rifle_7_62`, `service_pistol`, `medical_box`, 1k) plus `Michelle.glb` from the three.js examples (licence recorded as unchecked); total `office/web/public` at most 20 MB; update `LICENSES.md`.
 - A gear model that fails to load must not blank an agent (gear sits in an error boundary; the agent renders without it).
 - Enemy, vehicle and artillery positions are deterministic (no `Math.random` in anything tests cover) and obey the world rules: dry, slope under 0.45, clear of obstacles by `r + 1.5`.
-- Vehicles stay on the road graph; the helicopter never goes below the ground.
+- Vehicles stay on the road graph; ships stay on water; the helicopter and jets never go below the ground.
+- The south edge of the map becomes sea (everything with z above 84 is water); the river mouth meets it.
 - No real-world insignia, flags, named conflicts or real-person likenesses.
 - Explosions: at most 4 at once, debris at most 40 each; one data-triggered blast per ticket transition (never per poll); camera shake is zero beyond 80 units from the camera target and fades within 0.8 s.
 - Sound is synthesized (no audio files), starts only after the first user click, has a mute button remembered in `localStorage` inside try/catch, and its volume is zero beyond 150 units.
@@ -29,7 +30,8 @@
 
 - Enemy total never exceeds 12; a ticket leaving `fixing` removes exactly its raiders; a ticket with no `fixRound` still gets one raider.
 - Enemy positions are never in water, on an obstacle, off the map or within 15 units of any position centre.
-- A vehicle never leaves the roads (patrol sampled along its whole loop); the helicopter's height is never below the terrain, and it lands on the landing-zone centre.
+- A vehicle never leaves the roads (patrol and convoy sampled along their whole loops); a ship is always on water; the helicopter's and jets' height is never below the terrain, and the helicopter lands on the landing-zone centre.
+- Making the south edge sea changes no station, road node, obstacle or position: every earlier world test still passes.
 - If `Michelle.glb` or a gear model fails to load, the agent still renders (Soldier body, no gear), and the scene does not blank.
 - Extras and enemies never appear in the scoreboard, panel, card list or minimap ticket dots; extras are absent in low quality, enemies are present without effects.
 - Artillery bursts happen at most one at a time, only on valid ground, and craters are capped at 6.
@@ -100,7 +102,23 @@
 - [ ] **Step 4: `Firefight.tsx`:** riflemen and guards fire in bursts (muzzle flash sprite at the rifle, a tracer to a range target, the target flashing in step); each raider fires a tracer at its attacked position with a small impact puff; artillery bursts flash the ground with a dust column and add a crater decal (at most `MAX_CRATERS`, oldest recycled). High quality only.
 - [ ] **Step 5: Verify:** tests pass; screenshots catching a muzzle flash and tracers, and an artillery burst; commit `feat: gunfire and artillery`.
 
-### Task 5: Explosions, shake, tank hit and sound
+### Task 5: Sea, ships, jets, convoy and air defence
+
+**Files:**
+- Create: `office/web/world/air.ts`, `office/web/world/air.test.ts`, `office/web/world/Fleet.tsx`
+- Modify: `office/web/world/terrain.ts`, `office/web/world/terrain.test.ts`, `office/web/world/shapes.ts`, `office/web/world/shapes.test.ts`, `office/web/world/Vehicles.tsx`, `office/web/world/Sets.tsx`, `office/web/world/Water.tsx`
+
+**Interfaces:**
+- Modifies in `terrain.ts`: `groundAt` carves a sea along the south edge: for z above 84 the ground blends down to 1 unit below `WATER_LEVEL` over 10 units (`SEA_Z0 = 84`, exported), so `isWater` is true there. Nothing else in the world changes.
+- Produces in `air.ts`: `destroyerAt(t: number): {x: number; z: number; heading: number}` (back and forth along the sea, 120 s per leg round trip, always on water and inside `MAP`); `gunboatAt(t: number): {x: number; z: number; heading: number}` (back and forth along the river centreline, always in the river); `jetAt(t: number, k: 0 | 1): {x: number; y: number; z: number; heading: number; visible: boolean}` (a flyby over the map every 45 s, two jets 6 units apart, at least 40 above the ground, `visible` only during the 14 s crossing); `convoyAt(d: number, k: number): {x: number; z: number; heading: number}` (vehicle k of a convoy of 3 trucks and 1 APC on the road loop `PATROL` in the reverse direction from the tank, spaced 9 units).
+- Produces in `shapes.ts`: `destroyerGeometry()`, `gunboatGeometry()`, `jetGeometry()`, `truckGeometry()`, `apcGeometry()`, `radarDishGeometry()`, `aaGunGeometry()`.
+
+- [ ] **Step 1: Write failing tests.** `terrain.test.ts`: `isWater(0, 95)` is true and `isWater(0, 70)` is false (the sea is only the south strip), and every earlier world test still passes. `air.test.ts`: `destroyerAt(t)` for t from 0 to 240 every 1 s is water, inside `MAP`, and moves continuously (under 3 units per second); `gunboatAt(t)` over a full cycle is within 3 of a `RIVER` segment and `isWater`; `jetAt(t,k)` is at least `heightAt + 40` for every t, `visible` is false outside the 14 s crossing, and `jetAt(t,k)` equals `jetAt(t + 45,k)`; `convoyAt(d,k)` for 3 trucks and an APC is within 0.5 of a road edge, dry, clear of obstacles by `r`, for d across a full loop every 2 units. `shapes.test.ts` builds each new geometry.
+- [ ] **Step 2: Run, expect FAIL. Step 3: Implement** the sea carve, `air.ts` (destroyer path along `z = 95` from `x = -60` to `x = 120`; gunboat along the river polyline between its second and fifth vertices), and the shapes.
+- [ ] **Step 4: `Fleet.tsx`:** a destroyer (hull, superstructure, two turrets, funnel, mast, a wake of white sprites, a turret that turns, muzzle flash and a shell event every 15 s) and a gunboat; two jets (fuselage, wings, tail, afterburner glow sprite, a contrail of fading sprites) on their flyby; a convoy of three trucks and an APC; an anti-aircraft gun and a rotating radar dish at the command post; extras now total at most 20; none when `high` is false.
+- [ ] **Step 5: Verify:** tests pass; typecheck clean; screenshots of the sea and destroyer, a jet over the map, and the convoy; commit `feat: sea, warships, jets, convoy and air defence`.
+
+### Task 6: Explosions, shake, tank hit and sound
 
 **Files:**
 - Create: `office/web/world/blasts.ts`, `office/web/world/blasts.test.ts`, `office/web/world/tank.ts`, `office/web/world/tank.test.ts`, `office/web/world/Explosion.tsx`, `office/web/world/events.ts`, `office/web/audio.ts`, `office/web/audio.test.ts`
@@ -121,7 +139,7 @@
 - [ ] **Step 7: Sound and mute.** `audio.ts` synthesizes a shot (noise burst with a fast decay), a blast (low-passed noise with a falling pitch and long decay) and a rumble (low oscillator); `unlock()` runs on the first pointer or key event; a mute button in `Controls` (state in `App`, remembered in `localStorage` inside try/catch).
 - [ ] **Step 8: Verify:** tests pass; typecheck clean; screenshots of a big blast mid-expansion, a burning tank and a lingering plume; confirm by reading the code and a DevTools script that sound makes no call before the first click; commit `feat: explosions, shake, tank hit and sound`.
 
-### Task 6: Integration, polish and handoff
+### Task 7: Integration, polish and handoff
 
 **Files:**
 - Modify: `office/web/scene/Scene.tsx`, `office/web/App.tsx` (only if wiring needs it), `office/web/world/Sets.tsx`, `README.md`, `AGENTS.md`, `office/web/public/war/LICENSES.md`
@@ -134,7 +152,7 @@
 
 ## Self-review
 
-- **Spec coverage:** explosions, shake, tank hit, data-triggered blasts, sound and mute (Task 5); roles, two bodies with clip reuse and fallback, gear, enemies tied to fixing and needs-you with caps and rules, tanks, helicopter, jeep and queued civilians, gunfire, artillery and craters, low-quality rules, licences, no real insignia: Tasks 1 to 6.
+- **Spec coverage:** sea, ships, jets, convoy and air defence (Task 5); explosions, shake, tank hit, data-triggered blasts, sound and mute (Task 6); roles, two bodies with clip reuse and fallback, gear, enemies tied to fixing and needs-you with caps and rules, tanks, helicopter, jeep and queued civilians, gunfire, artillery and craters, low-quality rules, licences, no real insignia: Tasks 1 to 7.
 - **Types:** `Role`, `roleFor` flow from Task 1 to Crew and the Lab; `Enemy` and `enemiesFor` are used only by `Enemies.tsx` and `Firefight.tsx`; `loopAt`, `heliAt` only by `Vehicles.tsx`; `burstAt`, `MAX_CRATERS` only by `Firefight.tsx`.
 - **Proportion:** a plan about the length of the spec's revision; code blocks are signatures and assertions only.
 - **Open risks:** the Michelle clip reuse is unverified until Task 1 Step 8; gear offsets and the look of procedural vehicles are tuned by eye; headless rendering is slow, so motion (fire cadence, explosions, helicopter, tank) is seen as stills only; audio cannot be heard here, so sound is verified by code and the click-gating check only; the Michelle licence is unchecked.
