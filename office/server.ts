@@ -1,8 +1,9 @@
 import { createServer } from 'node:http';
 import { execFile } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
+import { join, normalize, sep, extname } from 'node:path';
 import { promisify } from 'node:util';
-import { pathToFileURL } from 'node:url';
+import { pathToFileURL, fileURLToPath } from 'node:url';
 import { toTickets, type Ticket } from './tickets.ts';
 
 const exec = promisify(execFile);
@@ -28,6 +29,20 @@ async function gather(run: (args: string[]) => Promise<string>): Promise<Ticket[
   return toTickets(items, workers);
 }
 
+const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.glb': 'model/gltf-binary', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
+
+export async function staticFile(dist: string, urlPath: string): Promise<{ status: number; type: string; body: Buffer | string }> {
+  const rel = normalize(decodeURIComponent(urlPath.split('?')[0]) === '/' ? '/index.html' : decodeURIComponent(urlPath.split('?')[0]));
+  const file = join(dist, rel);
+  if (!file.startsWith(dist + sep)) return { status: 404, type: 'text/plain', body: 'not found' };
+  try {
+    return { status: 200, type: TYPES[extname(file)] ?? 'application/octet-stream', body: await readFile(file) };
+  } catch {
+    const built = await readFile(join(dist, 'index.html')).then(() => true, () => false);
+    return built ? { status: 404, type: 'text/plain', body: 'not found' } : { status: 503, type: 'text/plain', body: 'office is not built: run npm --prefix office run build' };
+  }
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const port = Number(process.env.PORT ?? 4173);
   createServer(async (req, res) => {
@@ -36,8 +51,8 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
         res.setHeader('content-type', 'application/json');
         res.end(JSON.stringify({ tickets: await collect(orca) }));
       } else {
-        res.setHeader('content-type', 'text/html');
-        res.end(await readFile(new URL('./office.html', import.meta.url)));
+        const r = await staticFile(fileURLToPath(new URL('./dist', import.meta.url)), req.url ?? '/');
+        res.statusCode = r.status; res.setHeader('content-type', r.type); res.end(r.body);
       }
     } catch (e) {
       res.statusCode = 503;

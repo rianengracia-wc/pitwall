@@ -6,7 +6,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "validate": "tsx scripts/validate.ts",
-    "board": "tsx office/server.ts"
+    "board": "npm --prefix office run build && tsx office/server.ts"
   },
   "devDependencies": {
     "@types/node": "^20.19.43",

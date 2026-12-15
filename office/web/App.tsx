@@ -1,0 +1,37 @@
+import { useEffect, useMemo, useState } from 'react';
+import type { Ticket } from '../tickets.ts';
+import { applyFilter } from './model.ts';
+import { useTickets } from './useTickets.ts';
+import { Hud } from './ui/Hud.tsx';
+import { Filters } from './ui/Filters.tsx';
+import { Panel } from './ui/Panel.tsx';
+import { Card } from './ui/Card.tsx';
+import { Scene } from './scene/Scene.tsx';
+
+const hasWebGL = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } };
+
+export function App() {
+  const { tickets, updatedAt, error } = useTickets();
+  const [choice, setChoice] = useState('all'), [picked, setPicked] = useState<Ticket | null>(null), [now, setNow] = useState(Date.now());
+  const gl = useMemo(hasWebGL, []);
+  useEffect(() => { const id = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(id); }, []);
+  const projects = useMemo(() => [...new Set(tickets.map((t) => t.project))].sort(), [tickets]);
+  const selected = projects.includes(choice) ? choice : 'all';
+  const pool = useMemo(() => applyFilter(tickets, selected), [tickets, selected]);
+  const card = picked && pool.find((t) => t.id === picked.id) || null;
+
+  return (
+    <>
+      {gl && <Scene pool={pool} projects={projects} onPick={setPicked} />}
+      <Hud pool={pool} />
+      <Filters projects={projects} selected={selected} onSelect={setChoice} />
+      <div className={`updated${error ? ' bad' : ''}`}>{error ? 'ORCA UNREACHABLE' : updatedAt === null ? 'CONNECTING' : `UPDATED ${Math.round((now - updatedAt) / 1000)}S AGO`}</div>
+      {error && <div className="banner">Orca unreachable: {error}</div>}
+      {updatedAt !== null && !pool.length && <div className="empty">No active tickets. Waiting for work.</div>}
+      {gl ? <Panel pool={pool} projects={projects} onPick={setPicked} /> : (
+        <ul className="list">{pool.map((t) => <li key={t.id}>[{t.project}] [{t.state}] {t.title}{t.workerAlive ? ' (worker alive)' : ''}{t.fixRound ? ` fix round ${t.fixRound}` : ''}{t.prUrl && <> <a href={t.prUrl} style={{ color: '#17E0B5' }}>PR</a></>}</li>)}</ul>
+      )}
+      <Card ticket={card} projects={projects} />
+    </>
+  );
+}

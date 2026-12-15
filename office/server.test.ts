@@ -34,3 +34,25 @@ test('collect rejects when orca answers ok:false', async () => {
 test('collect rejects when orca does not answer in time', async () => {
   await assert.rejects(collect(() => new Promise<string>(() => {}), 50), /timed out/);
 });
+
+import { mkdtemp, writeFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { staticFile } from './server.ts';
+
+test('staticFile serves index.html for / from the dist folder', async () => {
+  const dist = await mkdtemp(join(tmpdir(), 'dist-'));
+  await writeFile(join(dist, 'index.html'), '<p>hi</p>');
+  const r = await staticFile(dist, '/');
+  assert.equal(r.status, 200);
+  assert.equal(r.type, 'text/html');
+  assert.equal(String(r.body), '<p>hi</p>');
+  assert.equal((await staticFile(dist, '/../../etc/passwd')).status, 404);
+  await rm(dist, { recursive: true });
+});
+
+test('staticFile says how to build when dist is missing', async () => {
+  const r = await staticFile(join(tmpdir(), 'no-such-dist-xyz'), '/');
+  assert.equal(r.status, 503);
+  assert.match(String(r.body), /npm --prefix office run build/);
+});
