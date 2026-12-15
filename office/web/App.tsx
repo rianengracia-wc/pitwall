@@ -7,10 +7,12 @@ import { Filters } from './ui/Filters.tsx';
 import { Panel } from './ui/Panel.tsx';
 import { Card } from './ui/Card.tsx';
 import { Scene } from './scene/Scene.tsx';
+import { Lab } from './scene/Lab.tsx';
 
 const hasWebGL = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } };
 
 export function App() {
+  if (location.search.includes('lab')) return <Lab />;
   const { tickets, updatedAt, error } = useTickets();
   const [choice, setChoice] = useState('all'), [picked, setPicked] = useState<Ticket | null>(null), [now, setNow] = useState(Date.now());
   const gl = useMemo(hasWebGL, []);

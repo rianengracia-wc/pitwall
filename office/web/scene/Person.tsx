@@ -1,0 +1,67 @@
+import { Component, Suspense, useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { Html, useAnimations, useGLTF } from '@react-three/drei';
+import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import type { Group, Mesh, Object3D } from 'three';
+import type { Ticket } from '../../tickets.ts';
+import { poseFor, stepToward } from './actors.ts';
+import { applyOffsets, offsetsFor } from './poses.ts';
+
+const URL = '/models/Soldier.glb', SCALE = 1.6, SPEED = 4.5;
+const BONE_NAMES = ['LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm', 'LeftUpLeg', 'RightUpLeg', 'LeftLeg', 'RightLeg', 'Spine', 'Head'];
+
+export type PersonProps = { ticket: Ticket; tint: string; start: [number, number]; target: [number, number]; leaving?: boolean; onGone?: () => void; poseOverride?: ReturnType<typeof poseFor> };
+
+function Rigged({ ticket, tint, start, target, leaving, onGone, poseOverride }: PersonProps) {
+  const gltf = useGLTF(URL);
+  const body = useMemo(() => clone(gltf.scene), [gltf.scene]);
+  const root = useRef<Group>(null), pos = useRef<[number, number]>(start), face = useRef(0), clock = useRef(Math.random() * 6), current = useRef('Idle');
+  const { actions } = useAnimations(gltf.animations, root);
+  const bones = useMemo(() => Object.fromEntries(BONE_NAMES.map((n) => [n, body.getObjectByName('mixamorig' + n) as Object3D | undefined])), [body]);
+
+  useEffect(() => { actions.Idle?.reset().play(); }, [actions]);
+  useEffect(() => { body.traverse((o) => { (o as Mesh).castShadow = true; }); }, [body]);
+
+  useFrame((_, dt) => {
+    const g = root.current; if (!g) return;
+    const r = stepToward(pos.current, target, Math.min(dt, 0.1), SPEED);
+    pos.current = r.pos;
+    const pose = poseOverride ?? poseFor(ticket.state, ticket.workerAlive);
+    const want = r.arrived ? 'Idle' : 'Walk';
+    if (want !== current.current) { actions[current.current]?.fadeOut(0.25); actions[want]?.reset().fadeIn(0.25).play(); current.current = want; }
+    const heading = r.arrived ? (ticket.state === 'qa' ? Math.PI : 0) : r.heading;
+    face.current += Math.atan2(Math.sin(heading - face.current), Math.cos(heading - face.current)) * Math.min(1, dt * 8);
+    clock.current += dt;
+    const o = r.arrived ? offsetsFor(pose, clock.current) : { rots: [], lift: 0 };
+    g.position.set(r.pos[0], o.lift, r.pos[1]); g.rotation.y = face.current;
+    applyOffsets(g, bones, o);
+    if (r.arrived && leaving) onGone?.();
+  });
+
+  return (
+    <group ref={root} position={[start[0], 0, start[1]]} scale={SCALE}>
+      <group rotation={[0, Math.PI, 0]}><primitive object={body} /></group>
+      <Html position={[0, 2.15, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}><div className="tag" style={{ borderLeftColor: tint }}>{ticket.title}</div></Html>
+    </group>
+  );
+}
+
+function Fallback({ tint, target }: PersonProps) {
+  return (
+    <group position={[target[0], 0, target[1]]}>
+      <mesh position={[0, 1.3, 0]} castShadow><capsuleGeometry args={[0.4, 1.2, 4, 8]} /><meshStandardMaterial color={tint} /></mesh>
+      <mesh position={[0, 2.5, 0]} castShadow><sphereGeometry args={[0.35, 12, 12]} /><meshStandardMaterial color="#ECE8E1" /></mesh>
+    </group>
+  );
+}
+
+class Guard extends Component<{ fallback: ReactNode; children: ReactNode }, { bad: boolean }> {
+  state = { bad: false };
+  static getDerivedStateFromError() { return { bad: true }; }
+  render() { return this.state.bad ? this.props.fallback : this.props.children; }
+}
+
+export function Person(p: PersonProps) {
+  return <Guard fallback={<Fallback {...p} />}><Suspense fallback={null}><Rigged {...p} /></Suspense></Guard>;
+}
+useGLTF.preload(URL);
