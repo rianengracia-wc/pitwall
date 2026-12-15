@@ -28,3 +28,4 @@ For local development: `/plugin marketplace add <path to this folder>`.
 - One manager bot per project. Workers from several repos mix in one sidebar list under one bot, so each project gets its own bot.
 - Only generic things live here. Project scripts, device handling and `AGENTS.md` stay in the project.
 - Projects pin a git tag. Bump `version` in both manifests when you release.
+- PRs target `develop`; `main` is for releases.
