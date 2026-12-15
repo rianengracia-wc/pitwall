@@ -32,3 +32,14 @@ test('route ends at the target, and a route to the same place is just that place
 test('stations themselves are not inside a wall', () => {
   for (const s of states) for (const i of [0, 1, 2, 3, 8]) assert.equal(inWall(stationFor(s, i)), false, `${s} ${i}`);
 });
+
+import { PROPS } from '../props.ts';
+
+test('up to 40 agents per room stand clear of every wall and prop', () => {
+  const near = (p: [number, number], r: { x: number; z: number; w: number; d: number }, m: number) => Math.abs(p[0] - r.x) < r.w / 2 + m && Math.abs(p[1] - r.z) < r.d / 2 + m;
+  for (const s of states) for (let i = 0; i < 40; i++) {
+    const p = stationFor(s, i);
+    assert.equal(WALLS.some((w) => near(p, w, 0.3)), false, `${s} ${i} at ${p} touches a wall`);
+    assert.equal((PROPS[s] ?? []).some((r) => near(p, r, 0.3)), false, `${s} ${i} at ${p} is inside a prop`);
+  }
+});

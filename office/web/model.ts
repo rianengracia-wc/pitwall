@@ -1,4 +1,6 @@
 import type { State, Ticket } from '../tickets.ts';
+import { WALLS } from './scene/path.ts';
+import { PROPS, type Rect } from './props.ts';
 
 export const ZONES: Record<State, [x: number, z: number]> = {
   planned: [-14, -4], building: [-7, -4], fixing: [-7, 5], qa: [1, -4], 'pr-open': [1, 5], waiting: [9, 5], 'needs-you': [9, -4], done: [16, 0],
@@ -13,11 +15,17 @@ export function slots(tickets: Ticket[]): Map<string, { state: State; index: num
   return out;
 }
 
-// shortcut: nine spots per room, then a second layer offset 0.6 (ids 18+ share it); upgrade if a room ever holds more than 18 agents
-export function stationFor(state: State, index: number): [number, number] {
-  const [x, z] = ZONES[state], k = index % 9, layer = Math.min(1, Math.floor(index / 9));
-  return [x - 2.4 + (k % 3) * 2.4 + layer * 0.6, z - 1.9 + Math.floor(k / 3) * 2 + layer * 0.5];
-}
+// Each room offers a 3x3 grid plus a second layer shifted 0.6; spots touching a wall or a prop are dropped.
+// shortcut: with more agents than free spots they share spots; upgrade if a room ever needs more than ~10 agents
+const near = (p: [number, number], r: Rect, m: number) => Math.abs(p[0] - r.x) < r.w / 2 + m && Math.abs(p[1] - r.z) < r.d / 2 + m;
+const STATIONS = Object.fromEntries((Object.keys(ZONES) as State[]).map((s) => {
+  const [x, z] = ZONES[s];
+  const all = [0, 1].flatMap((layer) => Array.from({ length: 9 }, (_, k): [number, number] => [x - 2.4 + (k % 3) * 2.4 + layer * 0.6, z - 1.9 + Math.floor(k / 3) * 2 + layer * 0.5]));
+  const free = all.filter((p) => ![...WALLS, ...(PROPS[s] ?? [])].some((r) => near(p, r, 0.45)));
+  return [s, free.length ? free : all.slice(0, 1)];
+})) as Record<State, [number, number][]>;
+
+export const stationFor = (state: State, index: number): [number, number] => STATIONS[state][index % STATIONS[state].length];
 
 const STEP: Record<State, 0 | 1 | 2 | 3 | 4> = { planned: 0, building: 1, fixing: 1, qa: 2, 'pr-open': 3, waiting: 3, 'needs-you': 3, done: 4 };
 export const stepOf = (s: State) => STEP[s];

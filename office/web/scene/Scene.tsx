@@ -16,7 +16,7 @@ export function Scene({ pool, projects, onPick, focus, resets, high }: Props) {
     const s = focus && slots(pool).get(focus.id);
     return s ? goalAt(...stationFor(s.state, s.index)) : resets ? HOME : null;
   }, [focus, resets, pool]);
-  useEffect(() => { live.current = true; }, [focus, resets]);
+  useEffect(() => { live.current = true; }, [focus?.id, resets]);   // the id, not the object: every poll returns new ticket objects
   return (
     <Canvas shadows={high} camera={{ position: HOME.pos.toArray(), fov: 40 }} style={{ position: 'fixed', inset: 0 }}>
       <Environment high={high} />
