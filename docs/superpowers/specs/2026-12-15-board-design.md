@@ -34,3 +34,15 @@ Port, exact geometry, animation, and how to pick up the fix round from the item.
 
 ## Not verified
 How the scene looks: I cannot see a render, so the owner reviews it and I adjust. `item list --json` and `worker-list --json` exist (checked in `--help`); their output shape is not known until a bot has items, and how Orca displays an item title is not checked.
+
+## Revision: React, Vite and react-three-fiber, set pieces instead of plates
+The first version (one plain HTML file, three.js from a CDN, flat zone plates) reads as a board with figures on it. The owner asked to go all out.
+
+- Stack (owner's choice): React, Vite, TypeScript, three.js through react-three-fiber and drei, bundled locally (no CDN). `office/` becomes its own package with its own `package.json`, so the plugin's root package stays clean. `npm run board` builds the page and `office/server.ts` serves `/data` and the built files.
+- Unchanged: the data feed (`tickets.ts`, `collect`, `/data`), the zone-to-state map, local-only on 127.0.0.1, project filter, side panel, card, empty state, flat-list fallback.
+- Set pieces (each state is a place where the agent does something, not a plate it stands on): planned = briefing room with a holo table; building = open-plan desks with monitors showing the ticket title; fixing = workshop with a tool wall; qa = shooting range with lanes and targets that get hit; pr-open = a gate with a scanning beam; waiting = lounge with benches; needs-you = spike site with a rotating red hologram; done = trophy plaza with a podium and spotlights.
+- Agents walk along paths and through doorways, not across empty floor.
+- Characters: a rigged human glTF with real walk and idle clips, crossfaded; seated and typing poses are approximated (no clips for them).
+- Look: environment lighting, bloom on neon, soft shadows, real walls and a skyline. A "low quality" switch turns bloom and shadows off.
+- Stages: 1 foundation and port, 2 characters, 3 set pieces and environment, 4 polish.
+- Honest limit: built from shapes and a few free models, not a shipped-game art pipeline. The owner reviews each stage by eye.
