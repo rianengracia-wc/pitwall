@@ -60,3 +60,16 @@ The walled-rooms version (flat plane, 8 boxy rooms) reads as a board, not a map.
 - Kept unchanged: the data feed, state mapping, project filter, side panel, card, scoreboard, empty and error banners, flat-list fallback, and the Soldier model with its pose overlays.
 - Replaced: the walled-room layout (`WALLS`, `PROPS`, `ZONES`, `route`) and the Environment and Sets components.
 - Honest limits: procedural plus free assets, not a shipped-game look; a large map needs the low-quality mode on a slow laptop; the owner judges layout and feel from renders after each stage.
+
+## Revision 4: soldiers, medics, civilians, vehicles and gunfire
+The war map has terrain and props but one unarmed soldier model for every agent, boxy "tank" wrecks and no helicopter. The owner asked for a realistic war: tanks, helicopters, soldiers with guns, civilians, medics.
+
+- Roles by ticket state (the state is the only reliable signal). Each agent still stands for one ticket and keeps its name tag and state colour:
+  planned = officer (peaked cap, clipboard) at the map table; building = engineer (hard hat, wrench or toolbox); fixing = medic (red-cross armband and bag, female model); qa = rifleman at the range, firing; pr-open = checkpoint guard with a rifle; waiting = civilian (female or male model, no gear) resting at the camp; needs-you = radio operator waving the owner over; done = soldiers celebrating at the landing zone.
+- Models: the Soldier for male roles; `Michelle.glb` for the medic and civilian roles, reusing the Soldier's Idle, Walk and Run clips (same Mixamo bone names). Verified by render before relying on it; if the retarget fails, the medic and civilian use the Soldier with different gear.
+- Gear is attached to bones from CC0 models and shapes: rifle (`bolt_action_rifle_7_62`) in the right hand for rifleman and guard, pistol for the officer, `medical_box` for the medic, helmet or cap and armband as small shapes, radio on the back.
+- Ambient extras (no name tag, not counted, dimmed slightly so they are never mistaken for a ticket): a tank patrolling the roads with a turning turret, a second tank parked at the repair depot, a helicopter that lands at the landing zone while any ticket is done and lifts off after, a few civilians queued at the checkpoint, a jeep on the road. At most 14 extras in all; none in low quality.
+- Action: the rifleman fires at the range (muzzle flash, tracer to a target that flashes), occasional artillery bursts on the horizon with dust and a crater appearing, smoke from hits. Low quality removes all of it.
+- Vehicles are built from shapes (hull, tracks and wheels, turret, barrel; helicopter body, tail, spinning rotors); no free military vehicle models exist in the sources checked.
+- Kept unchanged: the data feed, state mapping, filter, panel, card, minimap, routing, terrain and the quality switch.
+- Honest limits: stylized, not photoreal; vehicles are shapes; the Michelle retarget is unverified; a war theme stays generic (no real insignia, flags or named conflicts).
