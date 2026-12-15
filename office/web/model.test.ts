@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { slots, stationFor, stepOf, tint, applyFilter } from './model.ts';
+import { slots, stationFor, stepOf, tint, applyFilter, ZONES } from './model.ts';
 import type { Ticket } from '../tickets.ts';
 
 const t = (id: string, state: Ticket['state'], project = 'a'): Ticket => ({ id, project, title: id, state, workerAlive: false });
@@ -12,11 +12,10 @@ test('slots numbers tickets within their state, in input order', () => {
   assert.deepEqual(s.get('2'), { state: 'qa', index: 0 });
 });
 
-test('stationFor wraps after three and the next row is 2 units of z further', () => {
-  const [x0, z0] = stationFor('building', 0);
-  const [x3, z3] = stationFor('building', 3);
-  assert.equal(x3, x0);
-  assert.equal(z3 - z0, 2);
+test('stationFor starts at the position centre and spreads outward', () => {
+  const [cx, cz] = ZONES.building, d = (i: number) => Math.hypot(stationFor('building', i)[0] - cx, stationFor('building', i)[1] - cz);
+  assert.ok(d(0) < 0.5);
+  for (let i = 1; i < 6; i++) assert.ok(d(i) >= d(i - 1) - 1e-9);
 });
 
 test('stepOf maps fixing to the building step and done to the last', () => {

@@ -1,10 +1,8 @@
 import type { State, Ticket } from '../tickets.ts';
-import { WALLS } from './scene/path.ts';
-import { PROPS, type Rect } from './props.ts';
+import { ZONES, OBSTACLES } from './world/layout.ts';
+import { isWater, slopeAt } from './world/terrain.ts';
 
-export const ZONES: Record<State, [x: number, z: number]> = {
-  planned: [-14, -4], building: [-7, -4], fixing: [-7, 5], qa: [1, -4], 'pr-open': [1, 5], waiting: [9, 5], 'needs-you': [9, -4], done: [16, 0],
-};
+export { ZONES };
 export const DONE_CAP = 8;
 export const ORDER: State[] = ['planned', 'building', 'fixing', 'qa', 'pr-open', 'waiting', 'needs-you', 'done'];
 export const PALETTE = ['#FF4655', '#17E0B5', '#FFD34E', '#5B8DEF', '#C77DFF', '#FF9F43'];
@@ -15,14 +13,15 @@ export function slots(tickets: Ticket[]): Map<string, { state: State; index: num
   return out;
 }
 
-// Each room offers a 3x3 grid plus a second layer shifted 0.6; spots touching a wall or a prop are dropped.
-// shortcut: with more agents than free spots they share spots; upgrade if a room ever needs more than ~10 agents
-const near = (p: [number, number], r: Rect, m: number) => Math.abs(p[0] - r.x) < r.w / 2 + m && Math.abs(p[1] - r.z) < r.d / 2 + m;
+// Each position offers dry, gentle, obstacle-free spots on a grid around its centre, nearest first.
+// shortcut: with more agents than free spots they share spots; upgrade if a position ever needs more than ~30 agents
 const STATIONS = Object.fromEntries((Object.keys(ZONES) as State[]).map((s) => {
-  const [x, z] = ZONES[s];
-  const all = [0, 1].flatMap((layer) => Array.from({ length: 9 }, (_, k): [number, number] => [x - 2.4 + (k % 3) * 2.4 + layer * 0.6, z - 1.9 + Math.floor(k / 3) * 2 + layer * 0.5]));
-  const free = all.filter((p) => ![...WALLS, ...(PROPS[s] ?? [])].some((r) => near(p, r, 0.45)));
-  return [s, free.length ? free : all.slice(0, 1)];
+  const [cx, cz] = ZONES[s], all: [number, number][] = [];
+  for (let gz = -4; gz <= 4; gz++) for (let gx = -4; gx <= 4; gx++) { const p: [number, number] = [cx + gx * 2.4, cz + gz * 2]; if (Math.hypot(p[0] - cx, p[1] - cz) <= 9) all.push(p); }
+  const d = (p: [number, number]) => Math.hypot(p[0] - cx, p[1] - cz);
+  all.sort((a, b) => d(a) - d(b) || a[1] - b[1] || a[0] - b[0]);
+  const free = all.filter((p) => !isWater(p[0], p[1]) && slopeAt(p[0], p[1]) < 0.45 && OBSTACLES.every((o) => Math.hypot(p[0] - o.x, p[1] - o.z) >= o.r + 0.8));
+  return [s, free.length ? free : [[cx, cz] as [number, number]]];
 })) as Record<State, [number, number][]>;
 
 export const stationFor = (state: State, index: number): [number, number] => STATIONS[state][index % STATIONS[state].length];
