@@ -3,47 +3,34 @@ import assert from 'node:assert/strict';
 import { toTickets } from './tickets.ts';
 
 const item = (o: Record<string, unknown>) => ({ uid: 'u', number: 1, title: 'T', status: 'in-progress', description: null, links: [], ...o });
+const state = (o: Record<string, unknown>, workers: unknown[] = []) => toTickets([item(o)], workers)[0].state;
 
-test('prefix [qa] gives state qa and strips the prefix from the title', () => {
-  const [t] = toTickets([item({ title: '[qa] Add stats' })], []);
-  assert.equal(t.state, 'qa');
-  assert.equal(t.title, 'Add stats');
+test('state comes from item status, in either spelling', () => {
+  assert.equal(state({ status: 'planned' }), 'planned');
+  assert.equal(state({ status: 'in-progress' }), 'building');
+  assert.equal(state({ status: 'in_progress' }), 'building');
+  assert.equal(state({ status: 'waiting' }), 'waiting');
+  assert.equal(state({ status: 'needs-you' }), 'needs-you');
+  assert.equal(state({ status: 'needs_you' }), 'needs-you');
+  assert.equal(state({ status: 'done' }), 'done');
+  assert.equal(state({ status: 'canceled' }), 'done');
 });
 
-test('no prefix falls back from the item status', () => {
-  assert.equal(toTickets([item({ status: 'in-progress' })], [])[0].state, 'building');
-  assert.equal(toTickets([item({ status: 'needs-you' })], [])[0].state, 'needs-you');
-  assert.equal(toTickets([item({ status: 'in_progress' })], [])[0].state, 'building');
-  assert.equal(toTickets([item({ status: 'needs_you' })], [])[0].state, 'needs-you');
-  assert.equal(toTickets([item({ status: 'canceled' })], [])[0].state, 'done');
-});
-
-test('no prefix, in-progress or needs-you with a pr link is pr-open; without one it is unchanged; waiting and done stay', () => {
+test('a pr link or a title prefix never changes the state; the title is kept as is', () => {
   const links = [{ kind: 'pr', ref: 'acme/app#7' }];
-  assert.equal(toTickets([item({ status: 'needs_you', links })], [])[0].state, 'pr-open');
-  assert.equal(toTickets([item({ status: 'in_progress', links })], [])[0].state, 'pr-open');
-  assert.equal(toTickets([item({ status: 'needs_you' })], [])[0].state, 'needs-you');
-  assert.equal(toTickets([item({ status: 'waiting', links })], [])[0].state, 'waiting');
-  assert.equal(toTickets([item({ status: 'done', links })], [])[0].state, 'done');
-  assert.equal(toTickets([item({ status: 'needs_you', title: '[waiting] x', links })], [])[0].state, 'waiting');
-});
-
-test('no prefix, a pr link and a live worker is fixing; a dead worker stays pr-open', () => {
-  const links = [{ kind: 'pr', ref: 'acme/app#7' }, { kind: 'dispatch', ref: 'ctx_1' }];
-  assert.equal(toTickets([item({ status: 'in_progress', links })], [{ dispatchId: 'ctx_1', liveness: 'alive' }])[0].state, 'fixing');
-  assert.equal(toTickets([item({ status: 'in_progress', links })], [{ dispatchId: 'ctx_1', liveness: 'exited' }])[0].state, 'pr-open');
-});
-
-test('unknown prefix [wip] is read as no prefix and kept in the title', () => {
-  const [t] = toTickets([item({ title: '[wip] x', status: 'planned' })], []);
+  for (const status of ['planned', 'in_progress', 'waiting', 'needs_you', 'done']) {
+    assert.equal(state({ status, links }), state({ status }), status);
+  }
+  const [t] = toTickets([item({ title: '[qa] Add stats', status: 'planned' })], []);
   assert.equal(t.state, 'planned');
-  assert.equal(t.title, '[wip] x');
+  assert.equal(t.title, '[qa] Add stats');
 });
 
-test('a bracket mid-title is not a state', () => {
-  const [t] = toTickets([item({ title: 'Fix [qa] docs', status: 'waiting' })], []);
-  assert.equal(t.state, 'waiting');
-  assert.equal(t.title, 'Fix [qa] docs');
+test('in-progress with a live linked worker is fixing; a dead worker stays building; other statuses ignore the worker', () => {
+  const links = [{ kind: 'dispatch', ref: 'ctx_1' }];
+  assert.equal(state({ status: 'in_progress', links }, [{ dispatchId: 'ctx_1', liveness: 'alive' }]), 'fixing');
+  assert.equal(state({ status: 'in_progress', links }, [{ dispatchId: 'ctx_1', liveness: 'exited' }]), 'building');
+  assert.equal(state({ status: 'waiting', links }, [{ dispatchId: 'ctx_1', liveness: 'alive' }]), 'waiting');
 });
 
 test('worker is alive when its linked dispatch has not exited; PR url comes from the pr link', () => {

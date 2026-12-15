@@ -35,7 +35,7 @@ This playbook speaks in verbs. The adapters named in the project's manifest impl
 
 ## Ticket graph
 
-Each ticket is in one state. Record it on the ticket's item as a comment `state: <name>` on every change, so a stall is visible. Also set the item's title prefix to the state (`orca bot item set <n> --title '[<state>] <title>'`), replacing any earlier prefix: the office board reads it. When the PR opens, link it to the item (`orca bot item link <n> <owner/repo>#<pr>`); keep the `[pr-open]` prefix when you ask the owner to merge. Each event moves it by one row; a row not listed here goes to the owner. Only PRs we opened are tracked: one with no item is ignored.
+Each ticket is in one state. Record it on the ticket's item as a comment `state: <name>` on every change, so a stall is visible. The office board reads the item's status only, so keep it right: `planned`, `in-progress`, `waiting` (shown "in review / waiting"), `needs-you`, `done`. A linked PR shows on the card but never moves the column. Each event moves it by one row; a row not listed here goes to the owner. Only PRs we opened are tracked: one with no item is ignored.
 
 | State | Event | Guard | Action | Next |
 |---|---|---|---|---|

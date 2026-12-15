@@ -19,7 +19,7 @@ test('places carry the exact names and plain words', () => {
   assert.deepEqual(PLACES.planned, { name: 'COMMAND POST', plain: 'planning' });
   assert.deepEqual(PLACES.building, { name: 'SUPPLY YARD', plain: 'building' });
   assert.deepEqual(PLACES['pr-open'], { name: 'CHECKPOINT', plain: 'in review' });
-  assert.deepEqual(PLACES.waiting, { name: 'REST AREA', plain: 'waiting' });
+  assert.deepEqual(PLACES.waiting, { name: 'REST AREA', plain: 'in review / waiting' });
   assert.deepEqual(PLACES['needs-you'], { name: 'ALERT MAST', plain: 'needs you' });
   assert.deepEqual(PLACES.done, { name: 'LANDING ZONE', plain: 'shipped' });
 });

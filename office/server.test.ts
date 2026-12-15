@@ -9,7 +9,7 @@ test('collect asks for each bot\'s items plus the worker list and returns ticket
   const run = async (args: string[]) => {
     calls.push(args.join(' '));
     if (args[0] === 'bot' && args[1] === 'list') return json({ bots: [{ name: 'A bot' }, { name: 'B bot' }] });
-    if (args[0] === 'bot' && args[1] === 'item') return json({ items: [{ uid: args[4], title: '[qa] x', status: 'in-progress', links: [] }] });
+    if (args[0] === 'bot' && args[1] === 'item') return json({ items: [{ uid: args[4], title: 'x', status: 'waiting', links: [] }] });
     return json({ workers: [] });
   };
   const tickets = await collect(run);
@@ -20,7 +20,7 @@ test('collect asks for each bot\'s items plus the worker list and returns ticket
     'orchestration worker-list --json',
   ]);
   assert.equal(tickets.length, 2);
-  assert.equal(tickets[0].state, 'qa');
+  assert.equal(tickets[0].state, 'waiting');
 });
 
 test('collect rejects when orca fails', async () => {
