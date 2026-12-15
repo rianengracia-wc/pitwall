@@ -4,7 +4,7 @@
 
 **Goal:** Make the war map feel alive: agents get roles, gear and two body models, data-driven enemies attack positions whose tickets are failing, and tanks, a helicopter, civilians and gunfire fill the map.
 
-**Architecture:** Pure modules decide everything that can be wrong (`roles.ts` role per state, `enemies.ts` enemy placement per ticket, `vehicles.ts` patrol loop and helicopter schedule, `fire.ts` artillery schedule) and are unit tested; React components only draw what those modules return. Extras and effects are decoration and are removed in low quality.
+**Architecture:** Pure modules decide everything that can be wrong (`roles.ts` role per state, `enemies.ts` enemy placement per ticket, `vehicles.ts` patrol loop and helicopter schedule, `fire.ts` artillery schedule, `blasts.ts` impact spots and shake, `tank.ts` hit cycle) and are unit tested; React components only draw what those modules return. Extras and effects are decoration and are removed in low quality.
 
 **Tech Stack:** unchanged (React 19.3.1, three 0.187.0, @react-three/fiber 9.8.2, drei 10.7.9, postprocessing 3.2.2, Vite 8.4.3, `node:test` via tsx). No new npm dependencies.
 
@@ -21,6 +21,8 @@
 - Enemy, vehicle and artillery positions are deterministic (no `Math.random` in anything tests cover) and obey the world rules: dry, slope under 0.45, clear of obstacles by `r + 1.5`.
 - Vehicles stay on the road graph; the helicopter never goes below the ground.
 - No real-world insignia, flags, named conflicts or real-person likenesses.
+- Explosions: at most 4 at once, debris at most 40 each; one data-triggered blast per ticket transition (never per poll); camera shake is zero beyond 80 units from the camera target and fades within 0.8 s.
+- Sound is synthesized (no audio files), starts only after the first user click, has a mute button remembered in `localStorage` inside try/catch, and its volume is zero beyond 150 units.
 - PRs target `develop`; commit messages start `docs:`, `feat:` or `fix:`.
 
 ## Review Focus
@@ -31,6 +33,8 @@
 - If `Michelle.glb` or a gear model fails to load, the agent still renders (Soldier body, no gear), and the scene does not blank.
 - Extras and enemies never appear in the scoreboard, panel, card list or minimap ticket dots; extras are absent in low quality, enemies are present without effects.
 - Artillery bursts happen at most one at a time, only on valid ground, and craters are capped at 6.
+- A polling refresh that changes nothing triggers no blast; a ticket reaching `done` triggers exactly one; a raider appearing triggers exactly one incoming shell.
+- The patrol tank hit cycle returns it to the road; sound never plays before a click and respects mute; shake never exceeds its bound.
 
 ---
 
@@ -96,7 +100,28 @@
 - [ ] **Step 4: `Firefight.tsx`:** riflemen and guards fire in bursts (muzzle flash sprite at the rifle, a tracer to a range target, the target flashing in step); each raider fires a tracer at its attacked position with a small impact puff; artillery bursts flash the ground with a dust column and add a crater decal (at most `MAX_CRATERS`, oldest recycled). High quality only.
 - [ ] **Step 5: Verify:** tests pass; screenshots catching a muzzle flash and tracers, and an artillery burst; commit `feat: gunfire and artillery`.
 
-### Task 5: Integration, polish and handoff
+### Task 5: Explosions, shake, tank hit and sound
+
+**Files:**
+- Create: `office/web/world/blasts.ts`, `office/web/world/blasts.test.ts`, `office/web/world/tank.ts`, `office/web/world/tank.test.ts`, `office/web/world/Explosion.tsx`, `office/web/world/events.ts`, `office/web/audio.ts`, `office/web/audio.test.ts`
+- Modify: `office/web/world/Firefight.tsx`, `office/web/world/Vehicles.tsx`, `office/web/scene/CameraRig.tsx`, `office/web/scene/Scene.tsx`, `office/web/ui/Controls.tsx`, `office/web/App.tsx`
+
+**Interfaces:**
+- Produces in `blasts.ts`: `impactSpot(enemyId: string, site: [number, number]): [number, number]` (deterministic, 14 to 20 from the site centre, dry, slope under 0.45, clear of obstacles by `r + 1.5`, inside `MAP`); `shakeAmount(distance: number, age: number): number` (in [0, 1], decreasing in both arguments, 0 at distance 80 or more or age 0.8 or more); `type Kind = 'shell' | 'artillery' | 'victory' | 'tank'`.
+- Produces in `tank.ts`: `tankState(t: number): 'patrol' | 'hit' | 'burning'` on a 90 s cycle (patrol 60 s, hit 2 s, burning 20 s, then 8 s back on patrol before the cycle repeats), `tankHitSpot(): [number, number]` (the road point where it is hit, on a road edge).
+- Produces in `events.ts`: `emit(e: {kind: Kind; x: number; z: number}): void` and `on(fn: (e) => void): () => void` (unsubscribe).
+- Produces in `audio.ts`: `gainFor(distance: number): number` (in [0, 1], decreasing, 0 at 150 or more); `Audio = {unlock(): void; blast(distance: number): void; shot(distance: number): void; rumble(on: boolean): void; mute(on: boolean): void; muted(): boolean}`; `createAudio(): Audio` (Web Audio synthesis; every call is a no-op before `unlock()`).
+- Produces: `<Explosion at kind high />` (fireball sprites, shockwave ring, up to 40 debris pieces with gravity, lingering smoke plume, scorch decal, light flash); explosions listen on `events` and are capped at 4 live.
+
+- [ ] **Step 1: Write failing tests.** `blasts.test.ts`: `impactSpot` is deterministic and valid for 30 ids at each site (the rules above); `shakeAmount(0, 0)` is at most 1, decreases with distance and age, and is 0 at distance 80 and at age 0.8. `tank.test.ts`: `tankState` sequence over one 90 s cycle is patrol, hit, burning, patrol; it repeats (`tankState(t)` equals `tankState(t + 90)`); `tankHitSpot` is within 0.5 of a road edge and clear of obstacles. `audio.test.ts`: `gainFor` is 1 or less, decreasing, and 0 at 150; with no `AudioContext` available (node), `createAudio().blast(10)` does not throw and `muted()` reflects `mute(true)`.
+- [ ] **Step 2: Run, expect FAIL. Step 3: Implement** the three modules and `events.ts`.
+- [ ] **Step 4: `Explosion.tsx`:** the effect above; a `shell` is small, `artillery` medium, `victory` and `tank` big; low quality renders nothing but still emits sound.
+- [ ] **Step 5: Wire the triggers.** In `Firefight.tsx` emit an `artillery` event from `burstAt`; in the app, when an enemy id first appears emit one `shell` at its `impactSpot`; when a ticket's state changes to `done` emit one `victory` at the landing zone; in `Vehicles.tsx` follow `tankState` (the tank stops at `tankHitSpot` on `hit`, emits `tank`, burns with fire and smoke while `burning`, then resumes the patrol); detect transitions against the previous pool so a poll with no change emits nothing.
+- [ ] **Step 6: Camera shake.** `CameraRig` adds a decaying random offset from `shakeAmount` for the nearest recent blast.
+- [ ] **Step 7: Sound and mute.** `audio.ts` synthesizes a shot (noise burst with a fast decay), a blast (low-passed noise with a falling pitch and long decay) and a rumble (low oscillator); `unlock()` runs on the first pointer or key event; a mute button in `Controls` (state in `App`, remembered in `localStorage` inside try/catch).
+- [ ] **Step 8: Verify:** tests pass; typecheck clean; screenshots of a big blast mid-expansion, a burning tank and a lingering plume; confirm by reading the code and a DevTools script that sound makes no call before the first click; commit `feat: explosions, shake, tank hit and sound`.
+
+### Task 6: Integration, polish and handoff
 
 **Files:**
 - Modify: `office/web/scene/Scene.tsx`, `office/web/App.tsx` (only if wiring needs it), `office/web/world/Sets.tsx`, `README.md`, `AGENTS.md`, `office/web/public/war/LICENSES.md`
@@ -109,7 +134,7 @@
 
 ## Self-review
 
-- **Spec coverage:** roles, two bodies with clip reuse and fallback, gear, enemies tied to fixing and needs-you with caps and rules, tanks, helicopter, jeep and queued civilians, gunfire, artillery and craters, low-quality rules, licences, no real insignia: Tasks 1 to 5.
+- **Spec coverage:** explosions, shake, tank hit, data-triggered blasts, sound and mute (Task 5); roles, two bodies with clip reuse and fallback, gear, enemies tied to fixing and needs-you with caps and rules, tanks, helicopter, jeep and queued civilians, gunfire, artillery and craters, low-quality rules, licences, no real insignia: Tasks 1 to 6.
 - **Types:** `Role`, `roleFor` flow from Task 1 to Crew and the Lab; `Enemy` and `enemiesFor` are used only by `Enemies.tsx` and `Firefight.tsx`; `loopAt`, `heliAt` only by `Vehicles.tsx`; `burstAt`, `MAX_CRATERS` only by `Firefight.tsx`.
 - **Proportion:** a plan about the length of the spec's revision; code blocks are signatures and assertions only.
-- **Open risks:** the Michelle clip reuse is unverified until Task 1 Step 8; gear offsets and the look of procedural vehicles are tuned by eye; headless rendering is slow, so motion (fire cadence, helicopter, tank) is seen as stills only; the Michelle licence is unchecked.
+- **Open risks:** the Michelle clip reuse is unverified until Task 1 Step 8; gear offsets and the look of procedural vehicles are tuned by eye; headless rendering is slow, so motion (fire cadence, explosions, helicopter, tank) is seen as stills only; audio cannot be heard here, so sound is verified by code and the click-gating check only; the Michelle licence is unchecked.

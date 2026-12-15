@@ -79,3 +79,10 @@ The war map has terrain and props but one unarmed soldier model for every agent,
 - Enemies have dark uniforms, no name tag and no state colour, and are never counted in the scoreboard, panel or minimap's ticket dots. They appear in place (dust puff) and go down in place; they do not walk across the map.
 - Enemy positions are deterministic, dry, gentle, clear of obstacles and at least 15 units from the position they attack. Enemies show in low quality too (they are data), without the effects.
 - Everything else in Revision 4 (roles, models, gear, ambient extras, gunfire) stands.
+
+### Revision 4 addendum: explosions, shake and sound
+- Real explosions, not just artillery flashes: an expanding fireball, a shockwave ring, ballistic debris, a black smoke plume that lingers about 8 seconds, a scorch decal and a brief light flash. At most 4 explosions at once; debris at most 40 per explosion.
+- Triggers: ambient artillery on the horizon; an incoming mortar shell near a position each time a raider appears (once per appearance, never per poll); a big celebratory explosion each time a ticket reaches `done` (once per transition); the patrol tank is hit now and then, burns for 20 seconds, and returns to patrol.
+- Camera shake when a blast lands near the view: small, brief, and zero beyond 80 units from the camera target.
+- Sound, synthesized in the page (no audio files): gunfire, blasts, a low rumble. Browsers only allow audio after a user click, so it starts on the first click; a mute button, remembered in `localStorage` inside try/catch. Volume falls with distance and is zero beyond 150 units.
+- Low quality removes explosion visuals, debris, shake and ambient effects; sound still works unless muted.
