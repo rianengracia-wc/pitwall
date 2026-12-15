@@ -32,7 +32,9 @@ export const stepOf = (s: State) => STEP[s];
 
 export const tint = (project: string, projects: string[]) => PALETTE[Math.max(0, projects.indexOf(project)) % PALETTE.length];
 
-export function applyFilter(tickets: Ticket[], project: string): Ticket[] {
+export type Who = 'all' | 'needs-you' | 'waiting';
+
+export function applyFilter(tickets: Ticket[], project: string, who: Who = 'all'): Ticket[] {
   let done = 0;
-  return tickets.filter((t) => (project === 'all' || t.project === project) && (t.state !== 'done' || ++done <= DONE_CAP));
+  return tickets.filter((t) => (project === 'all' || t.project === project) && (who === 'all' || t.state === who) && (t.state !== 'done' || ++done <= DONE_CAP));
 }

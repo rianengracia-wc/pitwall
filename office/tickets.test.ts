@@ -70,3 +70,12 @@ test('since is the wait start for waiting items, else updatedAt; waitNote only w
   assert.deepEqual([b.since, b.waitNote], [99, undefined]);
   assert.deepEqual([c.since, c.waitNote], [undefined, undefined]);
 });
+
+test('a waiting item older than STALE_MS is stale, a recent or non-waiting one is not', async () => {
+  const { STALE_MS } = await import('./tickets.ts');
+  const now = 10 * STALE_MS, mk = (status: string, at: number) => ({ uid: status + at, title: 'x', status, wait: { at }, updatedAt: at });
+  const [old, fresh, busy] = toTickets([mk('waiting', now - STALE_MS - 1), mk('waiting', now - 1000), mk('in-progress', 0)], [], now);
+  assert.equal(old.stale, true);
+  assert.equal(fresh.stale, false);
+  assert.equal(busy.stale, false);
+});

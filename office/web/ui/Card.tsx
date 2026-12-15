@@ -14,14 +14,16 @@ export function Card({ ticket, projects }: { ticket: Ticket | null; projects: st
   if (!ticket) return null;
   const at = stepOf(ticket.state);
   return (
-    <div className="card" style={{ '--sw': STATE_COLOR[ticket.state] } as CSSProperties}>
+    <div className={`card${ticket.stale ? ' stale' : ''}`} style={{ '--sw': STATE_COLOR[ticket.state] } as CSSProperties}>
       <h2>{ticket.title}</h2>
       <p><i className="proj" style={{ background: tint(ticket.project, projects) }} /> {ticket.project}</p>
       <div className="steps">{STEPS.map((n, k) => <div key={n} className={`step${k === at ? ' on' : ''}`}>{n}</div>)}</div>
       <p>{ticket.state.replace('-', ' ')}{ticket.fixRound ? ` · fix ${ticket.fixRound}/5` : ''}{ticket.since ? ` · ${ago(ticket.since)}` : ''}</p>
+      {ticket.stale && <p className="stale-tag">stale</p>}
       {ticket.waitNote && <p className="wait">{ticket.waitNote}</p>}
       <p><span className={`dot${ticket.workerAlive ? ' on' : ''}`} /> {ticket.workerAlive ? 'worker active' : 'no worker'}</p>
       {ticket.prUrl && <a className="btn" href={ticket.prUrl} target="_blank" rel="noopener noreferrer">Open PR</a>}
+      {ticket.ci && <span className={`ci ${ticket.ci}`}>CI {ticket.ci === 'pass' ? '✓' : '✗'}</span>}
     </div>
   );
 }
