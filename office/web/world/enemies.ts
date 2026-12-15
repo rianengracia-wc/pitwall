@@ -3,7 +3,7 @@ import { OBSTACLES, ZONES } from './layout.ts';
 import { isWater, MAP, slopeAt } from './terrain.ts';
 
 export const MAX_ENEMIES = 12;
-export type Enemy = { id: string; ticketId: string; kind: 'raider' | 'scout'; x: number; z: number; aimX: number; aimZ: number };
+export type Enemy = { id: string; ticketId: string; kind: 'scout'; x: number; z: number; aimX: number; aimZ: number };
 type P = [number, number];
 
 const ok = (x: number, z: number) =>
@@ -23,11 +23,11 @@ function candidates(site: P): P[] {
 
 const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
 
-/** Raiders for failing tickets (one per fix round, 1 to 4) and a scout for a ticket waiting on you; at most 12 in all. Each enemy's spot depends only on its own id. */
+/** A scout for each ticket waiting on you; at most 12 in all. Each enemy's spot depends only on its own id. */
 export function enemiesFor(tickets: Ticket[]): Enemy[] {
   const out: Enemy[] = [];
   for (const t of tickets) {
-    const spec = t.state === 'fixing' ? { kind: 'raider' as const, n: Math.max(1, Math.min(4, t.fixRound ?? 1)), site: ZONES.fixing } : t.state === 'needs-you' ? { kind: 'scout' as const, n: 1, site: ZONES['needs-you'] } : null;
+    const spec = t.state === 'needs-you' ? { kind: 'scout' as const, n: 1, site: ZONES['needs-you'] } : null;
     if (!spec) continue;
     const c = candidates(spec.site);
     if (!c.length) continue;

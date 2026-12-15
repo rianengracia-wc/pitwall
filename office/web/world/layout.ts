@@ -2,7 +2,7 @@ import { distToLine, groundAt, isWater, MAP, nearestDry, slopeAt, SITES, TRENCHE
 import type { State } from '../../tickets.ts';
 
 type P = [number, number];
-export const KINDS = ['ruin', 'wire', 'trap', 'tree', 'rock', 'wreck', 'bunker', 'sandbag', 'tent', 'building', 'fort'] as const;
+export const KINDS = ['wire', 'trap', 'tree', 'rock', 'bunker', 'tent', 'building', 'fort'] as const;
 export type Obstacle = { kind: (typeof KINDS)[number]; x: number; z: number; r: number };
 
 export const ZONES = SITES;
@@ -18,7 +18,7 @@ export const ROAD_EDGES: [string, string][] = [
   ['ybuild', 'M1'], ['M1', 'check'], ['check', 'b1'], ['b1', 'b2'], ['check', 'N4'],
   ['b2', 'S1'], ['S1', 'camp'], ['b2', 'S2'], ['S2', 'depot'], ['S2', 'S3'], ['S3', 'lz'],
 ];
-export const ANCHOR: Record<State, string> = { planned: 'hq', 'needs-you': 'ridge', qa: 'town', 'in-progress': 'ybuild', 'pr-open': 'check', fixing: 'depot', waiting: 'camp', done: 'lz' };
+export const ANCHOR: Record<State, string> = { planned: 'hq', 'needs-you': 'ridge', 'in-progress': 'ybuild', waiting: 'camp', done: 'lz' };
 
 // A small seeded generator keeps the layout identical on every load, so renders and tests agree.
 function rng(seed: number) { let a = seed; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -40,12 +40,9 @@ function place(kind: Obstacle['kind'], count: number, r: number, around: P | nul
 }
 OBSTACLES.push({ kind: 'fort', x: SITES.planned[0], z: SITES.planned[1] - 17, r: 7 });   // the HQ fort, reserved first so nothing else lands on it
 place('building', 4, 6, SITES.planned, 0, { ring: true });
-place('ruin', 10, 5, SITES.qa, 38);
 for (const t of TRENCHES) for (let i = 1; i < t.length; i++) { const m: P = [(t[i - 1][0] + t[i][0]) / 2, (t[i - 1][1] + t[i][1]) / 2]; place('wire', 3, 1.5, m, 12); place('trap', 3, 1.3, m, 10); }
-place('bunker', 1, 3, SITES['needs-you'], 0, { ring: true }); place('bunker', 1, 3, SITES.planned, 0, { ring: true }); place('bunker', 1, 3, SITES['pr-open'], 0, { ring: true }); place('bunker', 1, 3, SITES.qa, 0, { ring: true });
-place('sandbag', 5, 2.5, SITES.qa, 0, { ring: true }); place('sandbag', 5, 2.5, SITES['pr-open'], 0, { ring: true });
+place('bunker', 1, 3, SITES['needs-you'], 0, { ring: true }); place('bunker', 1, 3, SITES.planned, 0, { ring: true });
 place('tent', 5, 3, SITES.waiting, 0, { ring: true }); place('tent', 3, 3, SITES.planned, 0, { ring: true });
-place('wreck', 3, 3, SITES.fixing, 0, { ring: true }); place('wreck', 2, 3, SITES['pr-open'], 40);
 place('tree', 40, 1.2, null, 0); place('rock', 25, 1.6, null, 0);
 
 export { nearestDry };

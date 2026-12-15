@@ -1,33 +1,25 @@
 import { useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { AdditiveBlending, Vector3, type Mesh, type PointLight, type Sprite, type SpriteMaterial } from 'three';
-import type { Ticket } from '../../tickets.ts';
-import { slots, stationFor } from '../model.ts';
 import type { Enemy } from './enemies.ts';
 import { useSoft } from './Fire.tsx';
 import { ARTILLERY, MAX_CRATERS, burstAt } from './fire.ts';
 import { emit } from './events.ts';
-import { ZONES } from './layout.ts';
 import { heightAt } from './terrain.ts';
 
 type V = [number, number, number];
 type Source = { id: string; from: V; to: V; every: number; phase: number; dur: number; spread: number };
 const POOL = 28, tmp = new Vector3();
 
-function sourcesFor(tickets: Ticket[], enemies: Enemy[]): Source[] {
-  const out: Source[] = [], at = slots(tickets), [cx, cz] = ZONES.qa;
-  for (const t of tickets) {
-    if (t.state !== 'qa' || !t.workerAlive) continue;
-    const s = at.get(t.id)!, [x, z] = stationFor(s.state, s.index), k = s.index % 3, tz = cz - 12;
-    out.push({ id: `q:${t.id}`, from: [x, heightAt(x, z) + 2.2, z - 1.8], to: [cx + (k - 1) * 4, heightAt(cx, tz) + 1.5, tz], every: 1.4, phase: s.index * 0.37, dur: 0.12, spread: 0 });
-  }
+function sourcesFor(enemies: Enemy[]): Source[] {
+  const out: Source[] = [];
   enemies.forEach((e, i) => out.push({ id: `e:${e.id}`, from: [e.x, heightAt(e.x, e.z) + 2.2, e.z], to: [e.aimX, heightAt(e.aimX, e.aimZ) + 1.5, e.aimZ], every: 1.1 + 0.25 * (i % 4), phase: i * 0.2, dur: 0.25, spread: 4 }));
   return out;
 }
 
-/** Muzzle flashes and tracers: riflemen at the range fire at the targets, raiders fire at the position they are attacking. */
-export function Firefight({ tickets, enemies }: { tickets: Ticket[]; enemies: Enemy[] }) {
-  const sources = useMemo(() => sourcesFor(tickets, enemies), [tickets, enemies]), soft = useSoft();
+/** Muzzle flashes and tracers: scouts fire at the position they are watching. */
+export function Firefight({ enemies }: { enemies: Enemy[] }) {
+  const sources = useMemo(() => sourcesFor(enemies), [enemies]), soft = useSoft();
   const shots = useRef<{ from: V; to: V; t0: number; dur: number }[]>([]), next = useRef(new Map<string, number>());
   const bars = useRef<(Mesh | null)[]>([]), flashes = useRef<(Sprite | null)[]>([]), puffs = useRef<(Sprite | null)[]>([]);
   useFrame(({ clock }) => {

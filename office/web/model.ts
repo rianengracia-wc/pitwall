@@ -4,7 +4,7 @@ import { isWater, slopeAt } from './world/terrain.ts';
 
 export { ZONES };
 export const DONE_CAP = 8;
-export const ORDER: State[] = ['planned', 'in-progress', 'fixing', 'qa', 'pr-open', 'waiting', 'needs-you', 'done'];
+export const ORDER: State[] = ['planned', 'in-progress', 'waiting', 'needs-you', 'done'];
 // Project colours: none of these is a state colour (see colors.ts), so a colour on a tag or panel header never reads as a state.
 export const PALETTE = ['#F2EFE6', '#C08457', '#E5989B', '#9A8C98', '#D4E157', '#6D597A'];
 
@@ -27,7 +27,7 @@ const STATIONS = Object.fromEntries((Object.keys(ZONES) as State[]).map((s) => {
 
 export const stationFor = (state: State, index: number): [number, number] => STATIONS[state][index % STATIONS[state].length];
 
-const STEP: Record<State, 0 | 1 | 2 | 3 | 4> = { planned: 0, 'in-progress': 1, fixing: 1, qa: 2, 'pr-open': 3, waiting: 3, 'needs-you': 3, done: 4 };
+const STEP: Record<State, 0 | 1 | 2 | 3> = { planned: 0, 'in-progress': 1, waiting: 2, 'needs-you': 2, done: 3 };
 export const stepOf = (s: State) => STEP[s];
 
 export const tint = (project: string, projects: string[]) => PALETTE[Math.max(0, projects.indexOf(project)) % PALETTE.length];

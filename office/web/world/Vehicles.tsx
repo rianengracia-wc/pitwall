@@ -2,9 +2,6 @@ import { useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { Group, Sprite } from 'three';
 import type { Ticket } from '../../tickets.ts';
-import { Person } from '../scene/Person.tsx';
-import { roleFor } from '../roles.ts';
-import { ROAD_NODES, ZONES } from './layout.ts';
 import { heightAt } from './terrain.ts';
 import { heliBodyGeometry, jeepGeometry, rotorGeometry, tankGeometry, turretGeometry } from './shapes.ts';
 import { LOOP_LEN, heliAt, loopAt } from './vehicles.ts';
@@ -73,22 +70,8 @@ function Helicopter({ visible }: { visible: boolean }) {
   );
 }
 
-// A few civilians waiting in line on the road before the checkpoint: no tag, not tickets.
-function Queue() {
-  const [ax, az] = ROAD_NODES.check, [bx, bz] = ROAD_NODES.b1, len = Math.hypot(bx - ax, bz - az), nx = -(bz - az) / len, nz = (bx - ax) / len;
-  return (
-    <>
-      {[0, 1, 2, 3].map((k) => {
-        const t = 0.25 + k * 0.16, side = k % 2 ? 1.3 : -1.3, x = ax + (bx - ax) * t + nx * side, z = az + (bz - az) * t + nz * side;
-        return <Person key={k} role={roleFor('waiting', k)} poseOverride="stand" labels={false} tint="#9A8C98" start={[x, z]} target={[x, z]} ticket={{ id: `civ${k}`, project: 'ambient', title: '', state: 'waiting', workerAlive: false }} />;
-      })}
-    </>
-  );
-}
-
 /** Ambient extras: none of these is a ticket. Drawn only in high quality. */
 export function Vehicles({ tickets, high }: { tickets: Ticket[]; high: boolean }) {
   if (!high) return null;
-  const [cx, cz] = ZONES.fixing;
-  return <><Tank patrol /><Tank at={[cx + 1, cz - 13]} yaw={0.6} turretTurn={0.5} /><Jeep /><Helicopter visible={tickets.some((t) => t.state === 'done')} /><Queue /><Fleet /></>;
+  return <><Tank patrol /><Jeep /><Helicopter visible={tickets.some((t) => t.state === 'done')} /><Fleet /></>;
 }

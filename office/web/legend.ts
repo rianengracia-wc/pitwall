@@ -2,8 +2,8 @@ import type { State, Ticket } from '../tickets.ts';
 import { STATE_COLOR } from './colors.ts';
 
 export const PLACES: Record<State, { name: string; plain: string }> = {
-  planned: { name: 'COMMAND POST', plain: 'planning' }, 'in-progress': { name: 'SUPPLY YARD', plain: 'in progress' }, fixing: { name: 'REPAIR DEPOT', plain: 'fixing' },
-  qa: { name: 'QA RANGE', plain: 'testing' }, 'pr-open': { name: 'CHECKPOINT', plain: 'in review' }, waiting: { name: 'REST AREA', plain: 'in review / waiting' },
+  planned: { name: 'COMMAND POST', plain: 'planning' }, 'in-progress': { name: 'SUPPLY YARD', plain: 'in progress' },
+  waiting: { name: 'REST AREA', plain: 'in review / waiting' },
   'needs-you': { name: 'ALERT MAST', plain: 'needs you' }, done: { name: 'LANDING ZONE', plain: 'shipped' },
 };
 
@@ -26,7 +26,6 @@ export function feedFor(prev: Ticket[] | null, next: Ticket[], seq = 0): FeedIte
     const p = before.get(t.id), place = PLACES[t.state];
     if (!p) out.push(item(t, `${t.title} appeared at ${place.name}`));
     else if (p.state !== t.state) out.push(item(t, `${t.title} moved to ${place.name} (${place.plain})`));
-    else if (t.state === 'fixing' && (t.fixRound ?? 0) > (p.fixRound ?? 0)) out.push(item(t, `CI failed on ${t.title}: round ${t.fixRound}, raiders at ${PLACES.fixing.name}`));
   }
   return out;
 }

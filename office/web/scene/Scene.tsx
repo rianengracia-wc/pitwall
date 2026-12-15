@@ -58,7 +58,7 @@ export function Scene({ pool, projects, onPick, focus, fly, resets, high, labels
       <Crew pool={pool} projects={projects} onPick={onPick} labels={labels} />
       {!HIDE.has('enemies') && <Enemies enemies={enemies} effects={high} />}
       {!HIDE.has('vehicles') && <Vehicles tickets={pool} high={high} />}
-      {high && !HIDE.has('fire') && <><Firefight tickets={pool} enemies={enemies} /><Artillery /><Explosions /></>}
+      {high && !HIDE.has('fire') && <><Firefight enemies={enemies} /><Artillery /><Explosions /></>}
       <Sound />
       <OrbitControls ref={ctl} target={start.target.toArray()} minDistance={4} maxDistance={260} maxPolarAngle={Math.PI / 2.05} onStart={() => { live.current = false; }} />
       <CameraRig ctl={ctl} goal={goal} live={live} shakes={high} />

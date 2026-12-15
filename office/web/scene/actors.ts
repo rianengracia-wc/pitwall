@@ -1,6 +1,6 @@
 import type { State } from '../../tickets.ts';
 
-export type Pose = 'type' | 'hammer' | 'aim' | 'point' | 'wave' | 'cheer' | 'stand' | 'rest';
+export type Pose = 'type' | 'aim' | 'point' | 'wave' | 'cheer' | 'stand' | 'rest';
 
 export function stepToward(pos: [number, number], target: [number, number], dt: number, speed: number) {
   const dx = target[0] - pos[0], dz = target[1] - pos[1], dist = Math.hypot(dx, dz);
@@ -14,5 +14,5 @@ export function poseFor(state: State, alive: boolean): Pose {
   if (state === 'done') return 'cheer';
   if (state === 'needs-you') return 'wave';
   if (!alive) return 'rest';
-  return ({ 'in-progress': 'type', fixing: 'hammer', qa: 'aim', planned: 'point' } as Partial<Record<State, Pose>>)[state] ?? 'stand';
+  return ({ 'in-progress': 'type', planned: 'point' } as Partial<Record<State, Pose>>)[state] ?? 'stand';
 }
