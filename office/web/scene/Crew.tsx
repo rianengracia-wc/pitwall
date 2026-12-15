@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import type { Ticket } from '../../tickets.ts';
 import { slots, stationFor, tint } from '../model.ts';
 import { Person } from './Person.tsx';
+import { ENTRANCE } from './path.ts';
 
-export const ENTRANCE: [number, number] = [-24, 3];
 type Member = { ticket: Ticket; target: [number, number]; leaving: boolean };
 
 export function Crew({ pool, projects, onPick }: { pool: Ticket[]; projects: string[]; onPick: (t: Ticket) => void }) {
