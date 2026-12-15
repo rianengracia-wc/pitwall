@@ -8,13 +8,16 @@ import { Panel } from './ui/Panel.tsx';
 import { Card } from './ui/Card.tsx';
 import { Scene } from './scene/Scene.tsx';
 import { Lab } from './scene/Lab.tsx';
+import { Controls } from './ui/Controls.tsx';
 
 const hasWebGL = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } };
 
 export function App() {
   if (location.search.includes('lab')) return <Lab />;
   const { tickets, updatedAt, error } = useTickets();
-  const [choice, setChoice] = useState('all'), [picked, setPicked] = useState<Ticket | null>(null), [now, setNow] = useState(Date.now());
+  const [choice, setChoice] = useState('all'), [picked, setPicked] = useState<Ticket | null>(null), [now, setNow] = useState(Date.now()), [resets, setResets] = useState(0);
+  const [high, setHigh] = useState(() => { try { return localStorage.getItem('office-quality') !== 'low'; } catch { return true; } });
+  const toggleQuality = () => setHigh((h) => { try { localStorage.setItem('office-quality', h ? 'low' : 'high'); } catch { /* private window: the choice just is not remembered */ } return !h; });
   const gl = useMemo(hasWebGL, []);
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(id); }, []);
   const projects = useMemo(() => [...new Set(tickets.map((t) => t.project))].sort(), [tickets]);
@@ -24,7 +27,7 @@ export function App() {
 
   return (
     <>
-      {gl && <Scene pool={pool} projects={projects} onPick={setPicked} />}
+      {gl && <Scene pool={pool} projects={projects} onPick={setPicked} focus={card} resets={resets} high={high} />}
       <Hud pool={pool} />
       <Filters projects={projects} selected={selected} onSelect={setChoice} />
       <div className={`updated${error ? ' bad' : ''}`}>{error ? 'ORCA UNREACHABLE' : updatedAt === null ? 'CONNECTING' : `UPDATED ${Math.round((now - updatedAt) / 1000)}S AGO`}</div>
@@ -34,6 +37,7 @@ export function App() {
         <ul className="list">{pool.map((t) => <li key={t.id}>[{t.project}] [{t.state}] {t.title}{t.workerAlive ? ' (worker alive)' : ''}{t.fixRound ? ` fix round ${t.fixRound}` : ''}{t.prUrl && <> <a href={t.prUrl} style={{ color: '#17E0B5' }}>PR</a></>}</li>)}</ul>
       )}
       <Card ticket={card} projects={projects} />
+      {gl && <Controls high={high} onQuality={toggleQuality} onReset={() => { setPicked(null); setResets((n) => n + 1); }} />}
     </>
   );
 }

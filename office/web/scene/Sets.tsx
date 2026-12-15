@@ -50,7 +50,7 @@ function Workshop() {
     <Box at={[x, 1.4, 8.2]} size={[5.8, 2.6, 0.2]} color="#202a33" />
     {Array.from({ length: 12 }, (_, i) => <Box key={i} at={[x - 2.5 + (i % 6) * 1, 1.0 + Math.floor(i / 6) * 0.9, 8.06]} size={[0.7, 0.5, 0.06]} color="#FF9F43" glow="#FF9F43" />)}
     <Box at={[x, 0.45, 7.7]} size={[5.6, 0.9, 0.7]} color="#2c333a" />
-    {[-2.6, 2.6].map((dx) => <mesh key={dx} position={[x + dx, 0.5, 3.9]} castShadow><cylinderGeometry args={[0.45, 0.45, 1, 14]} /><meshStandardMaterial color="#FF4655" roughness={0.6} /></mesh>)}
+    {[-2.7, 2.7].map((dx) => <mesh key={dx} position={[x + dx, 0.5, 7.9]} castShadow><cylinderGeometry args={[0.45, 0.45, 1, 14]} /><meshStandardMaterial color="#FF4655" roughness={0.6} /></mesh>)}
     <Sign at={[x, 1.5, 1.93]} text="Workshop" w={2.6} fg="#FF9F43" />
   </>);
 }

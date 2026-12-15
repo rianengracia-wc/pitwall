@@ -26,3 +26,7 @@ canvas { display: block; }
 .list { padding: 100px 20px; } .list li { margin: 6px 0; font-size: 18px; }
 @media (max-width: 760px) { .panel { display: none; } .stat b { font-size: 20px; } }
 .tag { background: rgba(15,25,35,.85); border-left: 3px solid var(--red); padding: 1px 8px; font-size: 13px; letter-spacing: .08em; white-space: nowrap; color: var(--ink); font-family: 'Barlow Condensed', sans-serif; text-transform: uppercase; }
+.controls { position: fixed; left: 14px; bottom: 14px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.controls .chip { opacity: 1; }
+.hint { font-size: 13px; letter-spacing: .12em; opacity: .55; margin-left: 8px; }
+@media (max-width: 760px) { .hint { display: none; } .card { width: calc(100vw - 28px); } }
