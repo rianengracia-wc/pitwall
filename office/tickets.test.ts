@@ -13,6 +13,8 @@ test('prefix [qa] gives state qa and strips the prefix from the title', () => {
 test('no prefix falls back from the item status', () => {
   assert.equal(toTickets([item({ status: 'in-progress' })], [])[0].state, 'building');
   assert.equal(toTickets([item({ status: 'needs-you' })], [])[0].state, 'needs-you');
+  assert.equal(toTickets([item({ status: 'in_progress' })], [])[0].state, 'building');
+  assert.equal(toTickets([item({ status: 'needs_you' })], [])[0].state, 'needs-you');
   assert.equal(toTickets([item({ status: 'canceled' })], [])[0].state, 'done');
 });
 

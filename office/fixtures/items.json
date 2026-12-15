@@ -226,5 +226,75 @@
   "createdAt": 1797266829422,
   "updatedAt": 1797266907680,
   "closedAt": 1797266907680
+ },
+ {
+  "uid": "00000000-0000-4000-8000-000000000043",
+  "number": 43,
+  "owner": {
+   "botId": "f375a54c-a8bc-4689-bd9f-c2ada8127f80",
+   "name": "Pitwall Bot"
+  },
+  "assignee": {
+   "kind": "bot",
+   "botId": "f375a54c-a8bc-4689-bd9f-c2ada8127f80",
+   "name": "Pitwall Bot"
+  },
+  "title": "Sample in_progress item",
+  "description": null,
+  "doneMeans": "pitwall-sandbox-2 bot exists with GitHub connected and its PR monitor created",
+  "status": "in_progress",
+  "chat": {
+   "id": "3322dd02-6454-4a6b-964d-ea3df0c32dca",
+   "kind": "home",
+   "title": "Home"
+  },
+  "madeBy": null,
+  "question": null,
+  "closeNote": null,
+  "wait": null,
+  "links": [],
+  "version": 6,
+  "lastEventId": "e444",
+  "othersLastEventId": "e444",
+  "snoozedUntil": null,
+  "lastActivityAt": 1797303311131,
+  "createdAt": 1797303266222,
+  "updatedAt": 1797303311131,
+  "closedAt": null
+ },
+ {
+  "uid": "00000000-0000-4000-8000-000000000044",
+  "number": 44,
+  "owner": {
+   "botId": "f375a54c-a8bc-4689-bd9f-c2ada8127f80",
+   "name": "Pitwall Bot"
+  },
+  "assignee": {
+   "kind": "bot",
+   "botId": "f375a54c-a8bc-4689-bd9f-c2ada8127f80",
+   "name": "Pitwall Bot"
+  },
+  "title": "Sample needs_you item",
+  "description": null,
+  "doneMeans": "pitwall-sandbox-2 bot exists with GitHub connected and its PR monitor created",
+  "status": "needs_you",
+  "chat": {
+   "id": "3322dd02-6454-4a6b-964d-ea3df0c32dca",
+   "kind": "home",
+   "title": "Home"
+  },
+  "madeBy": null,
+  "question": null,
+  "closeNote": null,
+  "wait": null,
+  "links": [],
+  "version": 6,
+  "lastEventId": "e444",
+  "othersLastEventId": "e444",
+  "snoozedUntil": null,
+  "lastActivityAt": 1797303311131,
+  "createdAt": 1797303266222,
+  "updatedAt": 1797303311131,
+  "closedAt": null
  }
 ]
