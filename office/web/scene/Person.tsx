@@ -30,7 +30,7 @@ function Rigged({ ticket, tint, start, target, leaving, onGone, poseOverride, la
     if (kind === 'woman') { c.scale.multiplyScalar(heightOf(soldier.scene) / heightOf(c)); c.updateMatrixWorld(true); c.position.y -= new Box3().setFromObject(c).min.y; }   // feet on the ground
     return c;
   }, [gltf.scene, soldier.scene, kind]);
-  const root = useRef<Group>(null), pos = useRef<[number, number]>(start), path = useRef(route(start, target)), goal = useRef(String(target)), face = useRef(0), clock = useRef(Math.random() * 6), current = useRef('Idle');
+  const root = useRef<Group>(null), pos = useRef<[number, number]>(start), path = useRef<[number, number][]>(start[0] === target[0] && start[1] === target[1] ? [target] : route(start, target)), goal = useRef(String(target)), face = useRef(0), clock = useRef(Math.random() * 6), current = useRef('Idle');
   // The woman's hips rest in a different orientation, so her borrowed clips drop the hip tracks (she keeps the limb motion, and loses the hip sway).
   const clips = useMemo(() => (kind === 'woman' ? soldier.animations.map((c) => new AnimationClip(c.name, c.duration, c.tracks.filter((t) => !t.name.startsWith('mixamorigHips.')))) : soldier.animations), [soldier.animations, kind]);
   const { actions } = useAnimations(clips, root);

@@ -29,3 +29,14 @@ export const ruinGeometry = (concrete = false) => {
   return join([brick(8, h, 0.8, 0, h / 2, 0), brick(0.8, h * 0.7, 5.5, -3.6, h * 0.35, 2.7), brick(4.5, h * 0.5, 0.8, 2, h * 0.25, 4.8, 0, 0.2, 0), brick(1.8, 1.4, 0.7, 1.5, h + 0.5, 0, 0, 0, 0.3), brick(1.4, 1.1, 0.7, -2.5, h + 0.3, 0, 0, 0, -0.4),
     at(new CylinderGeometry(0.04, 0.04, 2.6, 5), 0.5, h + 1.2, 0.2, 0.3, 0, 0.5), at(new CylinderGeometry(0.04, 0.04, 2.2, 5), -1.5, h + 1, 0.3, -0.3, 0, -0.6), at(new SphereGeometry(0.6, 5, 4), 2.5, 0.4, 2, 0, 0, 0, 1.3, 0.8, 1), at(new SphereGeometry(0.5, 5, 4), -1, 0.3, 3.4, 0, 0, 0, 1, 0.8, 1.2), at(new SphereGeometry(0.7, 5, 4), 3.5, 0.4, 3.6, 0, 0, 0, 1.2, 0.7, 1)], true);   // indexed rubble: a Dodecahedron is not indexed and cannot merge with the rest
 };
+
+export const tankGeometry = () => join([at(new BoxGeometry(6, 1.1, 3.2), 0, 1.0, 0), at(new BoxGeometry(2, 0.8, 3.2), 3.2, 0.8, 0, 0, 0, -0.45), at(new BoxGeometry(6.6, 0.9, 0.8), 0, 0.45, 1.7), at(new BoxGeometry(6.6, 0.9, 0.8), 0, 0.45, -1.7),
+  ...[-2.4, -1.2, 0, 1.2, 2.4].flatMap((x) => [1.7, -1.7].map((z) => at(new CylinderGeometry(0.42, 0.42, 0.9, 10), x, 0.45, z, Math.PI / 2)))]);
+/** The turret and gun, origin at the turret's pivot so it can turn on the hull. */
+export const turretGeometry = () => join([at(new BoxGeometry(2.6, 0.9, 2.4), 0, 0.45, 0), at(new CylinderGeometry(0.13, 0.16, 3.8, 8), 2.9, 0.55, 0, 0, 0, Math.PI / 2), at(new BoxGeometry(0.5, 0.4, 0.5), 1.4, 0.55, 0)]);
+export const jeepGeometry = () => join([at(new BoxGeometry(3.4, 0.8, 1.7), 0, 0.85, 0), at(new BoxGeometry(1.2, 0.5, 1.6), 1.3, 1.4, 0), at(new BoxGeometry(0.1, 0.7, 1.5), 0.6, 1.6, 0, 0, 0, -0.3),
+  ...[1.1, -1.1].flatMap((x) => [0.9, -0.9].map((z) => at(new CylinderGeometry(0.42, 0.42, 0.35, 10), x, 0.42, z, Math.PI / 2)))]);
+export const heliBodyGeometry = () => join([at(new BoxGeometry(4.6, 1.4, 1.5), 0, 1.6, 0), at(new SphereGeometry(0.75, 10, 8), 2.3, 1.6, 0, 0, 0, 0, 1, 0.95, 1), at(new BoxGeometry(4.4, 0.35, 0.35), -4.4, 1.9, 0), at(new BoxGeometry(0.2, 1.3, 0.6), -6.5, 2.3, 0, 0, 0, 0.3),
+  at(new CylinderGeometry(0.12, 0.12, 0.8, 6), 0, 2.6, 0), at(new BoxGeometry(4, 0.1, 0.1), 0, 0.5, 0.8), at(new BoxGeometry(4, 0.1, 0.1), 0, 0.5, -0.8), at(new BoxGeometry(0.1, 1, 0.1), 1, 1, 0.8), at(new BoxGeometry(0.1, 1, 0.1), -1, 1, -0.8)]);
+/** Two crossed blades, origin at the hub, to be spun about y. */
+export const rotorGeometry = () => join([at(new BoxGeometry(9, 0.05, 0.35), 0, 0, 0), at(new BoxGeometry(0.35, 0.05, 9), 0, 0, 0)]);

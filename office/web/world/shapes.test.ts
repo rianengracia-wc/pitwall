@@ -13,3 +13,9 @@ test('every obstacle shape builds into one non-empty geometry', () => {
 test('ruin geometry keeps uv coordinates so the brick texture can repeat', () => {
   assert.ok(ruinGeometry(false).attributes.uv.count > 0);
 });
+
+import { tankGeometry, turretGeometry, jeepGeometry, heliBodyGeometry, rotorGeometry } from './shapes.ts';
+
+test('every vehicle shape builds into one non-empty geometry', () => {
+  for (const [name, make] of Object.entries({ tank: tankGeometry, turret: turretGeometry, jeep: jeepGeometry, heli: heliBodyGeometry, rotor: rotorGeometry })) assert.ok(make().attributes.position.count > 0, name);
+});
