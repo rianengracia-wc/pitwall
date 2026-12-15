@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useRef, type ElementRef } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { Environment, OrbitControls } from '@react-three/drei';
+import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing';
 import { Vector3 } from 'three';
 import type { Ticket } from '../../tickets.ts';
 import { slots, stationFor } from '../model.ts';
+import { Atmosphere } from '../world/Atmosphere.tsx';
 import { Obstacles } from '../world/Obstacles.tsx';
 import { Bridge, Roads } from '../world/Roads.tsx';
 import { Sets } from '../world/Sets.tsx';
+import { Sky } from '../world/Sky.tsx';
 import { Terrain } from '../world/Terrain.tsx';
 import { Water } from '../world/Water.tsx';
 import { CameraRig, HOME, goalAt, type Goal } from './CameraRig.tsx';
@@ -30,16 +33,18 @@ export function Scene({ pool, projects, onPick, focus, fly, resets, high }: Prop
   useEffect(() => { live.current = true; }, [focus?.id, fly?.n, resets]);   // the id, not the object: every poll returns new ticket objects
   return (
     <Canvas shadows={high} camera={{ position: start.pos.toArray(), fov: 45, near: 0.3, far: 900 }} style={{ position: 'fixed', inset: 0 }}>
-      <color attach="background" args={['#3b312a']} />
+      <color attach="background" args={['#2a211b']} /><Sky />
       <fogExp2 attach="fog" args={['#6a5a4a', 0.0026]} />
-      <hemisphereLight args={['#aab6c4', '#3a2f26', 0.5]} />
+      <hemisphereLight args={['#aab6c4', '#3a2f26', 0.8]} />
       <directionalLight position={[-60, 80, 50]} intensity={2.2} color="#ffb98a" castShadow={high} shadow-mapSize={[4096, 4096]} shadow-bias={-0.0003}
         shadow-camera-left={-170} shadow-camera-right={170} shadow-camera-top={120} shadow-camera-bottom={-120} shadow-camera-near={1} shadow-camera-far={400} />
-      <Environment files="/war/sky.hdr" environmentIntensity={0.45} />
+      <Environment files="/war/sky.hdr" environmentIntensity={0.6} />
       <Terrain high={high} /><Water /><Roads /><Bridge /><Obstacles /><Sets tickets={pool} />
+      {high && <Atmosphere />}
       <Crew pool={pool} projects={projects} onPick={onPick} />
       <OrbitControls ref={ctl} target={start.target.toArray()} minDistance={4} maxDistance={260} maxPolarAngle={Math.PI / 2.05} onStart={() => { live.current = false; }} />
       <CameraRig ctl={ctl} goal={goal} live={live} />
+      {high && <EffectComposer multisampling={0}><Bloom luminanceThreshold={0.9} intensity={0.8} mipmapBlur /><Vignette offset={0.25} darkness={0.7} /></EffectComposer>}
     </Canvas>
   );
 }

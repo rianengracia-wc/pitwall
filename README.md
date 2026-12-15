@@ -32,4 +32,8 @@ For local development: `/plugin marketplace add <path to this folder>`.
 
 ## Office
 
-`office/` is a local 3D view of every ticket's state, read live from Orca. Set up once with `npm --prefix office install`, then `npm run board` and open http://localhost:4173. It only reads Orca; nothing here writes to it. `?lab` shows the agent poses side by side.
+`office/` is a local 3D war map of every ticket's state, read live from Orca. Set up once with `npm --prefix office install`, then `npm run board` and open http://localhost:4173. It only reads Orca; nothing here writes to it.
+
+Each state is a position on a 300 by 200 map (terrain, a river with a bridge, roads, trenches, ruins): planned = command post, building = supply yard, qa = firing range, needs-you = radio mast, fixing = repair depot, pr-open = checkpoint, waiting = rest area, done = landing zone. Agents walk the roads and run on long legs.
+
+Controls: drag to orbit, WASD or arrow keys to pan, wheel to zoom, click an agent or a panel row to fly to it, click the minimap to fly there. `Quality: low` turns off shadows, bloom and fires. `?lab` shows the agent poses side by side. Assets under `office/web/public/war` are CC0 (see `LICENSES.md` there).
