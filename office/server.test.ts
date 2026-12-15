@@ -56,3 +56,16 @@ test('staticFile says how to build when dist is missing', async () => {
   assert.equal(r.status, 503);
   assert.match(String(r.body), /npm --prefix office run build/);
 });
+
+import { ciMark } from './server.ts';
+
+test('ciMark reads the check rollup, caches 60 s, and fails quietly', async () => {
+  let calls = 0;
+  const roll = (c: object[]) => async () => { calls++; return JSON.stringify({ statusCheckRollup: c }); };
+  assert.equal(await ciMark('u1', roll([{ conclusion: 'SUCCESS' }, { conclusion: 'SKIPPED' }]), 0), 'pass');
+  assert.equal(await ciMark('u1', roll([{ conclusion: 'FAILURE' }]), 59_000), 'pass');
+  assert.equal(calls, 1);
+  assert.equal(await ciMark('u1', roll([{ conclusion: 'FAILURE' }]), 61_000), 'fail');
+  assert.equal(await ciMark('u2', roll([{ status: 'IN_PROGRESS' }]), 0), undefined);
+  assert.equal(await ciMark('u3', async () => { throw new Error('gh missing'); }, 0), undefined);
+});

@@ -38,3 +38,10 @@ test('applyFilter keeps one project and caps done at 8', () => {
   assert.equal(out.filter((x) => x.state === 'done').length, 8);
   assert.equal(applyFilter(tickets, 'all').length, 2 + 8);
 });
+
+test('applyFilter by who keeps only needs-you or waiting', () => {
+  const tickets = [t('1', 'needs-you'), t('2', 'waiting'), t('3', 'in-progress')];
+  assert.deepEqual(applyFilter(tickets, 'all', 'needs-you').map((x) => x.id), ['1']);
+  assert.deepEqual(applyFilter(tickets, 'all', 'waiting').map((x) => x.id), ['2']);
+  assert.equal(applyFilter(tickets, 'all', 'all').length, 3);
+});

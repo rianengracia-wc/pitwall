@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Ticket } from '../tickets.ts';
-import { applyFilter } from './model.ts';
+import { applyFilter, type Who } from './model.ts';
 import { useTickets } from './useTickets.ts';
 import { Hud } from './ui/Hud.tsx';
 import { Filters } from './ui/Filters.tsx';
@@ -23,7 +23,7 @@ const hasWebGL = () => { try { return !!document.createElement('canvas').getCont
 export function App() {
   if (location.search.includes('lab')) return <Lab />;
   const { tickets, updatedAt, error } = useTickets();
-  const [choice, setChoice] = useState('all'), [picked, setPicked] = useState<Ticket | null>(null), [now, setNow] = useState(Date.now()), [resets, setResets] = useState(0), [fly, setFly] = useState<Fly | null>(null);
+  const [choice, setChoice] = useState('all'), [who, setWho] = useState<Who>('all'), [picked, setPicked] = useState<Ticket | null>(null), [now, setNow] = useState(Date.now()), [resets, setResets] = useState(0), [fly, setFly] = useState<Fly | null>(null);
   const [high, setHigh] = useState(() => { try { return localStorage.getItem('office-quality') !== 'low'; } catch { return true; } });
   const toggleQuality = () => setHigh((h) => { try { localStorage.setItem('office-quality', h ? 'low' : 'high'); } catch { /* private window: the choice just is not remembered */ } return !h; });
   const gl = useMemo(hasWebGL, []), [failed, setFailed] = useState(false), canvas = gl && !failed;   // a scene that throws falls back to the flat list
@@ -49,14 +49,14 @@ export function App() {
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key.toLowerCase() === 'l' && !e.metaKey && !e.ctrlKey && !e.altKey) setLegend((o) => !o); }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, []);
   const projects = useMemo(() => [...new Set(tickets.map((t) => t.project))].sort(), [tickets]);
   const selected = projects.includes(choice) ? choice : 'all';
-  const pool = useMemo(() => applyFilter(tickets, selected), [tickets, selected]);
+  const pool = useMemo(() => applyFilter(tickets, selected, who), [tickets, selected, who]);
   const card = picked && pool.find((t) => t.id === picked.id) || null;
 
   return (
     <>
       {canvas && <Guard onError={() => setFailed(true)}><Scene pool={pool} projects={projects} onPick={setPicked} focus={card} fly={fly} resets={resets} high={high} labels={labels} onGo={go} /></Guard>}
       <Hud pool={pool} />
-      <Filters projects={projects} selected={selected} onSelect={setChoice} />
+      <Filters projects={projects} selected={selected} onSelect={setChoice} who={who} onWho={setWho} />
       <div className={`updated${error ? ' bad' : ''}`}>{error ? 'ORCA UNREACHABLE' : updatedAt === null ? 'CONNECTING' : `UPDATED ${Math.round((now - updatedAt) / 1000)}S AGO`}</div>
       {error && <div className="banner">Orca unreachable: {error}</div>}
       {updatedAt !== null && !pool.length && <div className="empty">No active tickets. Waiting for work.</div>}
