@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { Group, Sprite } from 'three';
 import type { Ticket } from '../../tickets.ts';
@@ -8,6 +8,9 @@ import { ROAD_NODES, ZONES } from './layout.ts';
 import { heightAt } from './terrain.ts';
 import { heliBodyGeometry, jeepGeometry, rotorGeometry, tankGeometry, turretGeometry } from './shapes.ts';
 import { LOOP_LEN, heliAt, loopAt } from './vehicles.ts';
+import { Fire } from './Fire.tsx';
+import { emit } from './events.ts';
+import { tankDistance, tankState } from './tank.ts';
 import { Fleet } from './Fleet.tsx';
 
 // Dev aid: ?heli=26 pins the helicopter's clock (26 = landed) so a screenshot can catch it.
@@ -17,21 +20,33 @@ const yawOf = (heading: number) => heading - Math.PI / 2;   // the shapes point 
 
 function Tank({ turretTurn = 1, at, yaw = 0, patrol = false }: { turretTurn?: number; at?: [number, number]; yaw?: number; patrol?: boolean }) {
   const root = useRef<Group>(null), turret = useRef<Group>(null), flash = useRef<Sprite>(null), hull = useMemo(tankGeometry, []), gun = useMemo(turretGeometry, []);
+  const last = useRef<'patrol' | 'hit' | 'burning'>('patrol'), [burning, setBurning] = useState<[number, number] | null>(null);
   useFrame(({ clock }) => {
     const t = clock.elapsedTime, g = root.current; if (!g) return;
-    if (patrol) { const p = loopAt(t * 4); g.position.set(p.x, heightAt(p.x, p.z), p.z); g.rotation.y = yawOf(p.heading); }
-    else if (at) { g.position.set(at[0], heightAt(at[0], at[1]), at[1]); g.rotation.y = yaw; }
-    if (turret.current) turret.current.rotation.y = Math.sin(t * 0.3) * turretTurn;
-    if (flash.current) flash.current.visible = t % 8 < 0.15;   // the gun fires every 8 seconds
+    let state: 'patrol' | 'hit' | 'burning' = 'patrol';
+    if (patrol) {
+      state = tankState(t);
+      const p = loopAt(tankDistance(t)); g.position.set(p.x, heightAt(p.x, p.z), p.z); g.rotation.y = yawOf(p.heading);
+      if (state !== last.current) {   // hit: stops where it is, blows up, burns for 20 s, then drives on
+        if (state === 'hit') { emit({ kind: 'tank', x: p.x, z: p.z }); setBurning([p.x, p.z]); }
+        if (state === 'patrol') setBurning(null);
+        last.current = state;
+      }
+    } else if (at) { g.position.set(at[0], heightAt(at[0], at[1]), at[1]); g.rotation.y = yaw; }
+    if (turret.current && state === 'patrol') turret.current.rotation.y = Math.sin(t * 0.3) * turretTurn;
+    if (flash.current) flash.current.visible = state === 'patrol' && t % 8 < 0.15;   // the gun fires every 8 seconds
   });
   return (
-    <group ref={root}>
-      <mesh geometry={hull} castShadow receiveShadow><meshStandardMaterial color={OLIVE} roughness={0.8} metalness={0.4} /></mesh>
-      <group ref={turret} position={[0, 1.55, 0]}>
-        <mesh geometry={gun} castShadow><meshStandardMaterial color={OLIVE} roughness={0.8} metalness={0.4} /></mesh>
-        <sprite ref={flash} position={[5, 0.55, 0]} scale={[2.4, 2.4, 1]} visible={false}><spriteMaterial color="#ffd27a" toneMapped={false} /></sprite>
+    <>
+      <group ref={root}>
+        <mesh geometry={hull} castShadow receiveShadow><meshStandardMaterial color={OLIVE} roughness={0.8} metalness={0.4} /></mesh>
+        <group ref={turret} position={[0, 1.55, 0]}>
+          <mesh geometry={gun} castShadow><meshStandardMaterial color={OLIVE} roughness={0.8} metalness={0.4} /></mesh>
+          <sprite ref={flash} position={[5, 0.55, 0]} scale={[2.4, 2.4, 1]} visible={false}><spriteMaterial color="#ffd27a" toneMapped={false} /></sprite>
+        </group>
       </group>
-    </group>
+      {burning && <Fire x={burning[0]} z={burning[1]} y={2.2} size={1.4} light />}
+    </>
   );
 }
 

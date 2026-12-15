@@ -7,6 +7,8 @@ import { Gear } from '../scene/Gear.tsx';
 import { applyOffsets, offsetsFor } from '../scene/poses.ts';
 import type { Enemy } from './enemies.ts';
 import { useSoft } from './Fire.tsx';
+import { impactSpot } from './blasts.ts';
+import { emit } from './events.ts';
 import { heightAt } from './terrain.ts';
 
 const SOLDIER = '/models/Soldier.glb', SCALE = 1.6, FALL = 0.8, GONE_AFTER = 2500;
@@ -44,7 +46,7 @@ function Hostile({ e, dyingAt, effects }: { e: Enemy; dyingAt: number | null; ef
     <>
       <group ref={root} scale={0.001}>
         <group rotation={[0, Math.PI, 0]}><primitive object={body} /></group>
-        <Gear role={{ ...RIFLEMAN, gear: [...RIFLEMAN.gear] }} body="soldier" model={body} />
+        <Gear role={{ ...RIFLEMAN, gear: [...RIFLEMAN.gear] }} body="soldier" model={body} figure={root} />
       </group>
       <mesh position={[e.x, y + 0.12, e.z]} rotation-x={-Math.PI / 2}><ringGeometry args={[0.9, 1.15, 24]} /><meshBasicMaterial color="#c0392b" transparent opacity={dyingAt ? 0.15 : 0.55} toneMapped={false} /></mesh>
       <sprite ref={puff} position={[e.x, y + 1, e.z]}><spriteMaterial map={soft} color="#a89270" transparent depthWrite={false} blending={AdditiveBlending} /></sprite>
@@ -54,6 +56,12 @@ function Hostile({ e, dyingAt, effects }: { e: Enemy; dyingAt: number | null; ef
 
 /** Enemies appear in place with a dust puff and go down in place when they leave the list, then are removed. */
 export function Enemies({ enemies, effects }: { enemies: Enemy[]; effects: boolean }) {
+  const seen = useRef(new Set<string>());
+  useEffect(() => {   // one incoming shell the first time each raider appears, never again for the same one
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    for (const e of enemies) if (!seen.current.has(e.id)) { seen.current.add(e.id); const [x, z] = impactSpot(e.id, [e.aimX, e.aimZ]); timers.push(setTimeout(() => emit({ kind: 'shell', x, z }), 900)); }
+    return () => timers.forEach(clearTimeout);
+  }, [enemies]);
   const [live, setLive] = useState<Map<string, { e: Enemy; dyingAt: number | null }>>(new Map());
   useEffect(() => {
     setLive((prev) => {

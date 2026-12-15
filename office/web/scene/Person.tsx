@@ -64,7 +64,7 @@ function Rigged({ ticket, tint, start, target, leaving, onGone, poseOverride, la
   return (
     <group ref={root} position={[start[0], 0, start[1]]} scale={SCALE}>
       <group rotation={[0, Math.PI, 0]}><primitive object={body} /></group>
-      <Gear role={role} body={kind} model={body} />
+      <Gear role={role} body={kind} model={body} figure={root} />
       <AgentTag ticket={ticket} tint={tint} y={2.15} at={root} labels={labels} tagOk={tagOk} />
     </group>
   );

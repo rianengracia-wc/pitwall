@@ -14,6 +14,9 @@ import { Guard } from './ui/Guard.tsx';
 import { Feed } from './ui/Feed.tsx';
 import { Legend } from './ui/Legend.tsx';
 import { feedFor, pushFeed, type FeedItem } from './legend.ts';
+import { audio } from './audio.ts';
+import { emit } from './world/events.ts';
+import { ZONES } from './world/layout.ts';
 
 const hasWebGL = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } };
 
@@ -28,10 +31,19 @@ export function App() {
   const [labels, setLabels] = useState(() => { try { return localStorage.getItem('office-labels') !== 'off'; } catch { return true; } });
   const [legend, setLegend] = useState(false), [feed, setFeed] = useState<FeedItem[]>([]), prev = useRef<Ticket[] | null>(null), seq = useRef(0);
   const toggleLabels = () => setLabels((l) => { try { localStorage.setItem('office-labels', l ? 'off' : 'on'); } catch { /* not remembered */ } return !l; });
+  const [muted, setMuted] = useState(() => audio.muted());
+  const toggleMute = () => { audio.mute(!audio.muted()); setMuted(audio.muted()); };
+  useEffect(() => {   // browsers allow sound only after a click or key press
+    const go = () => { audio.unlock(); audio.rumble(true); removeEventListener('pointerdown', go); removeEventListener('keydown', go); };
+    addEventListener('pointerdown', go); addEventListener('keydown', go);
+    return () => { removeEventListener('pointerdown', go); removeEventListener('keydown', go); };
+  }, []);
   const go = (x: number, z: number) => { setPicked(null); setFly((f) => ({ x, z, n: (f?.n ?? 0) + 1 })); };
   useEffect(() => {
     if (updatedAt === null) return;
-    const items = feedFor(prev.current, tickets, ++seq.current); prev.current = tickets;
+    const before = prev.current, items = feedFor(before, tickets, ++seq.current); prev.current = tickets;
+    // one victory blast for each ticket that has just reached done (never on first load, never for a poll that changed nothing)
+    if (before) { const was = new Map(before.map((t) => [t.id, t.state])); for (const t of tickets) if (t.state === 'done' && was.has(t.id) && was.get(t.id) !== 'done') emit({ kind: 'victory', x: ZONES.done[0], z: ZONES.done[1] }); }
     if (items.length) setFeed((f) => pushFeed(f, items));
   }, [tickets, updatedAt]);
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key.toLowerCase() === 'l' && !e.metaKey && !e.ctrlKey && !e.altKey) setLegend((o) => !o); }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, []);
@@ -52,7 +64,7 @@ export function App() {
         <ul className="list">{pool.map((t) => <li key={t.id}>[{t.project}] [{t.state}] {t.title}{t.workerAlive ? ' (worker alive)' : ''}{t.fixRound ? ` fix round ${t.fixRound}` : ''}{t.prUrl && <> <a href={t.prUrl} style={{ color: '#17E0B5' }}>PR</a></>}</li>)}</ul>
       )}
       <Card ticket={card} projects={projects} />
-      {canvas && <Controls high={high} labels={labels} onLabels={toggleLabels} onLegend={() => setLegend((o) => !o)} onQuality={toggleQuality} onReset={() => { setPicked(null); setFly(null); setResets((n) => n + 1); }} />}
+      {canvas && <Controls high={high} labels={labels} muted={muted} onMute={toggleMute} onLabels={toggleLabels} onLegend={() => setLegend((o) => !o)} onQuality={toggleQuality} onReset={() => { setPicked(null); setFly(null); setResets((n) => n + 1); }} />}
       {canvas && <Minimap pool={pool} projects={projects} onGo={go} />}
       {canvas && labels && <Feed items={feed} onGo={go} />}
       <Legend open={legend} onClose={() => setLegend(false)} />

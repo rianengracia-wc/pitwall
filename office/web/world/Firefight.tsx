@@ -6,6 +6,7 @@ import { slots, stationFor } from '../model.ts';
 import type { Enemy } from './enemies.ts';
 import { useSoft } from './Fire.tsx';
 import { ARTILLERY, MAX_CRATERS, burstAt } from './fire.ts';
+import { emit } from './events.ts';
 import { ZONES } from './layout.ts';
 import { heightAt } from './terrain.ts';
 
@@ -37,6 +38,7 @@ export function Firefight({ tickets, enemies }: { tickets: Ticket[]; enemies: En
       if (t >= due) {
         const j = s.spread ? Math.sin(t * 12.9 + s.phase * 78) * s.spread : 0;
         shots.current.push({ from: s.from, to: [s.to[0] + j, s.to[1], s.to[2] + Math.cos(t * 7.3) * s.spread], t0: t, dur: s.dur });
+        emit({ kind: 'shot', x: s.from[0], z: s.from[2] });
         next.current.set(s.id, t + s.every);
       }
     }
@@ -64,25 +66,16 @@ export function Firefight({ tickets, enemies }: { tickets: Ticket[]; enemies: En
   );
 }
 
-/** Distant shells: a flash and a dust column at the next artillery spot, and a lasting crater (at most six, oldest recycled). */
+/** Distant shells: each burst becomes an explosion event at the next artillery spot, and leaves a lasting crater (at most six, oldest recycled). */
 export function Artillery() {
-  const soft = useSoft(), flash = useRef<Sprite>(null), light = useRef<PointLight>(null), dust = useRef<(Sprite | null)[]>([]), last = useRef(-1);
+  const last = useRef(-1);
   const [craters, setCraters] = useState<number[]>([]);
   useFrame(({ clock }) => {
     const t = clock.elapsedTime, b = burstAt(t), n = Math.floor(t / 7);
-    if (b && last.current !== n) { last.current = n; setCraters((c) => [...c.filter((i) => i !== b.index), b.index].slice(-MAX_CRATERS)); }
-    const f = flash.current, l = light.current; if (!f || !l) return;
-    if (!b) { f.visible = false; l.intensity = 0; dust.current.forEach((s) => s && (s.visible = false)); return; }
-    const a = ARTILLERY[b.index], y = heightAt(a.x, a.z), k = b.age / 1.2;
-    f.visible = k < 0.35; f.position.set(a.x, y + 3, a.z); f.scale.setScalar(6 + k * 22); (f.material as SpriteMaterial).opacity = 1 - k / 0.35;
-    l.position.set(a.x, y + 10, a.z); l.intensity = k < 0.35 ? 1400 * (1 - k / 0.35) : 0;
-    dust.current.forEach((s, i) => { if (!s) return; s.visible = true; s.position.set(a.x + Math.sin(i * 2.1) * 1.5, y + 1 + k * (4 + i * 2.2), a.z + Math.cos(i * 1.7) * 1.5); s.scale.setScalar(3 + k * (6 + i)); (s.material as SpriteMaterial).opacity = 0.55 * (1 - k); });
+    if (b && last.current !== n) { last.current = n; emit({ kind: 'artillery', x: ARTILLERY[b.index].x, z: ARTILLERY[b.index].z }); setCraters((c) => [...c.filter((i) => i !== b.index), b.index].slice(-MAX_CRATERS)); }
   });
   return (
     <>
-      <sprite ref={flash} visible={false}><spriteMaterial map={soft} color="#ffd9a0" blending={AdditiveBlending} depthWrite={false} toneMapped={false} /></sprite>
-      <pointLight ref={light} color="#ffb060" distance={120} decay={1.4} intensity={0} />
-      {Array.from({ length: 5 }, (_, i) => <sprite key={i} ref={(s) => { dust.current[i] = s; }} visible={false}><spriteMaterial map={soft} color="#6a5a48" transparent depthWrite={false} /></sprite>)}
       {craters.map((i) => { const a = ARTILLERY[i], y = heightAt(a.x, a.z) + 0.1; return (
         <group key={i} position={[a.x, y, a.z]} rotation-x={-Math.PI / 2}>
           <mesh><circleGeometry args={[3.2, 24]} /><meshStandardMaterial color="#1d1712" roughness={1} polygonOffset polygonOffsetFactor={-3} /></mesh>
