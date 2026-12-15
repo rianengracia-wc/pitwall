@@ -48,7 +48,8 @@ Each ticket is in one state. Record it on the ticket's item as a comment `state:
 | pr-open | review, review_comment | clearly small | send it to the worker | fixing |
 | pr-open | review, review_comment | not clearly small | tell the owner | waiting |
 | fixing | worker reports the fix pushed | none | none | pr-open |
-| qa | QA report passed | none | comment the evidence on the item | pr-open |
+| qa | QA report passed | a PR exists | comment the evidence on the item | pr-open |
+| qa | QA report passed | no PR yet | comment the evidence; ask the builder's worker to `open_pr`, one worker at a time | pr-open, once it reports the PR link |
 | qa | QA report failed | none | tell the owner with the evidence; QA never fails a PR by itself | waiting |
 | any | pr_merged | none | `transition_ticket`, `comment_ticket` with the PR link | done |
 | any | pr_closed unmerged | none | comment; ask the owner to reopen or drop | waiting |
