@@ -26,7 +26,7 @@ test('shortestPath picks the shorter side of a square and reports unreachable no
 });
 
 test('route ends at its target, and a route to the same place is just that place', () => {
-  const a = stationFor('building', 0), b = stationFor('qa', 2);
+  const a = stationFor('in-progress', 0), b = stationFor('qa', 2);
   assert.deepEqual(route(a, b).at(-1), b);
   assert.deepEqual(route(a, a), [a]);
 });

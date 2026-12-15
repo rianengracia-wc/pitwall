@@ -8,7 +8,7 @@ export type Role = { kind: 'officer' | 'engineer' | 'medic' | 'rifleman' | 'guar
 export function roleFor(state: State, index: number): Role {
   switch (state) {
     case 'planned': return { kind: 'officer', body: 'soldier', gear: ['cap', 'pistol', 'clipboard'] };
-    case 'building': return { kind: 'engineer', body: 'soldier', gear: ['helmet', 'toolbox'] };
+    case 'in-progress': return { kind: 'engineer', body: 'soldier', gear: ['helmet', 'toolbox'] };
     case 'fixing': return { kind: 'medic', body: 'woman', gear: ['helmet', 'armband', 'medbox'] };
     case 'qa': return { kind: 'rifleman', body: 'soldier', gear: ['helmet', 'rifle'] };
     case 'pr-open': return { kind: 'guard', body: 'soldier', gear: ['helmet', 'rifle'] };

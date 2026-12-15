@@ -17,7 +17,7 @@ test('a fixing ticket brings one raider per fix round, at least 1 and at most 4'
 test('a needs-you ticket brings one scout and other states bring none', () => {
   const e = enemiesFor([t('a', 'needs-you')]);
   assert.equal(e.length, 1); assert.equal(e[0].kind, 'scout');
-  for (const s of ['planned', 'building', 'qa', 'pr-open', 'waiting', 'done'] as State[]) assert.equal(enemiesFor([t('a', s)]).length, 0, s);
+  for (const s of ['planned', 'in-progress', 'qa', 'pr-open', 'waiting', 'done'] as State[]) assert.equal(enemiesFor([t('a', s)]).length, 0, s);
 });
 
 test('there are never more than 12 enemies in all', () => {

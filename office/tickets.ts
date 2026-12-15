@@ -1,15 +1,15 @@
-export type State = 'planned' | 'building' | 'fixing' | 'qa' | 'pr-open' | 'waiting' | 'needs-you' | 'done';
+export type State = 'planned' | 'in-progress' | 'fixing' | 'qa' | 'pr-open' | 'waiting' | 'needs-you' | 'done';
 export type Ticket = { id: string; project: string; title: string; state: State; prUrl?: string; workerAlive: boolean; fixRound?: number };
 
 type Item = { uid: string; owner?: { name?: string }; title: string; status: string; description?: string | null; links?: { kind: string; ref: string }[] };
-type Worker = { dispatchId: string; liveness: string };
+type Worker = { dispatchId: string; liveness: string; state?: string };
 
 const FROM_STATUS: Record<string, State> = {
-  planned: 'planned', 'in-progress': 'building', waiting: 'waiting', 'needs-you': 'needs-you', done: 'done', canceled: 'done',
+  planned: 'planned', 'in-progress': 'in-progress', waiting: 'waiting', 'needs-you': 'needs-you', done: 'done', canceled: 'done',
 };
 
 export function toTickets(items: unknown[], workers: unknown[]): Ticket[] {
-  const alive = new Set((workers as Worker[]).filter((w) => w.liveness !== 'exited').map((w) => w.dispatchId));
+  const alive = new Set((workers as Worker[]).filter((w) => w.liveness === 'live' && w.state !== 'succeeded' && w.state !== 'failed').map((w) => w.dispatchId));
   return (items as Item[]).map((i) => {
     const links = i.links ?? [];
     const pr = links.find((l) => l.kind === 'pr')?.ref;
@@ -20,7 +20,7 @@ export function toTickets(items: unknown[], workers: unknown[]): Ticket[] {
       id: i.uid,
       project: i.owner?.name?.replace(/ bot$/i, '') || 'unknown',
       title: i.title,
-      state: status === 'in-progress' && workerAlive ? 'fixing' : FROM_STATUS[status] ?? 'building',
+      state: FROM_STATUS[status] ?? 'in-progress',
       prUrl: pr && (/^https?:\/\//.test(pr) ? pr : /^[\w.-]+\/[\w.-]+#\d+$/.test(pr) ? pr.replace('#', '/pull/').replace(/^/, 'https://github.com/') : undefined),
       workerAlive,
       fixRound: round ? Number(round) : undefined,

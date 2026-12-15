@@ -14,5 +14,5 @@ export function poseFor(state: State, alive: boolean): Pose {
   if (state === 'done') return 'cheer';
   if (state === 'needs-you') return 'wave';
   if (!alive) return 'rest';
-  return ({ building: 'type', fixing: 'hammer', qa: 'aim', planned: 'point' } as Partial<Record<State, Pose>>)[state] ?? 'stand';
+  return ({ 'in-progress': 'type', fixing: 'hammer', qa: 'aim', planned: 'point' } as Partial<Record<State, Pose>>)[state] ?? 'stand';
 }

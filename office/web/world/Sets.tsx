@@ -33,7 +33,7 @@ function Headquarters() {
 }
 
 function SupplyYard() {
-  const [cx, cz] = ZONES.building;
+  const [cx, cz] = ZONES['in-progress'];
   return (<>
     <Prop id="portable_generator" x={cx - 10.5} z={cz - 3} s={2.2} rot={1.3} /><Prop id="portable_generator" x={cx - 10.5} z={cz} s={2.2} rot={1.8} />
     <Prop id="wooden_military_crate" x={cx + 10.5} z={cz - 2} rot={0.2} /><Prop id="old_military_crate" x={cx + 10.5} z={cz + 1.5} rot={-0.3} /><Prop id="old_military_crate" x={cx + 10.4} z={cz + 1.4} lift={0.7} rot={0.5} />

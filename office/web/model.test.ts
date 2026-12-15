@@ -6,14 +6,14 @@ import type { Ticket } from '../tickets.ts';
 const t = (id: string, state: Ticket['state'], project = 'a'): Ticket => ({ id, project, title: id, state, workerAlive: false });
 
 test('slots numbers tickets within their state, in input order', () => {
-  const s = slots([t('1', 'building'), t('2', 'qa'), t('3', 'building')]);
-  assert.deepEqual(s.get('1'), { state: 'building', index: 0 });
-  assert.deepEqual(s.get('3'), { state: 'building', index: 1 });
+  const s = slots([t('1', 'in-progress'), t('2', 'qa'), t('3', 'in-progress')]);
+  assert.deepEqual(s.get('1'), { state: 'in-progress', index: 0 });
+  assert.deepEqual(s.get('3'), { state: 'in-progress', index: 1 });
   assert.deepEqual(s.get('2'), { state: 'qa', index: 0 });
 });
 
 test('stationFor starts at the position centre and spreads outward', () => {
-  const [cx, cz] = ZONES.building, d = (i: number) => Math.hypot(stationFor('building', i)[0] - cx, stationFor('building', i)[1] - cz);
+  const [cx, cz] = ZONES['in-progress'], d = (i: number) => Math.hypot(stationFor('in-progress', i)[0] - cx, stationFor('in-progress', i)[1] - cz);
   assert.ok(d(0) < 0.5);
   for (let i = 1; i < 6; i++) assert.ok(d(i) >= d(i - 1) - 1e-9);
 });
@@ -31,7 +31,7 @@ test('tint is stable per project and differs between projects', () => {
 });
 
 test('applyFilter keeps one project and caps done at 8', () => {
-  const tickets = [t('1', 'building', 'beta'), t('2', 'building', 'alpha'), ...Array.from({ length: 10 }, (_, i) => t('d' + i, 'done', 'beta'))];
+  const tickets = [t('1', 'in-progress', 'beta'), t('2', 'in-progress', 'alpha'), ...Array.from({ length: 10 }, (_, i) => t('d' + i, 'done', 'beta'))];
   const out = applyFilter(tickets, 'beta');
   assert.ok(out.every((x) => x.project === 'beta'));
   assert.equal(out.filter((x) => x.state === 'done').length, 8);
