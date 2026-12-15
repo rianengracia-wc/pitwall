@@ -5,7 +5,7 @@ import { roleFor } from '../roles.ts';
 import type { State } from '../../tickets.ts';
 import { HQ, heightAt } from '../world/terrain.ts';
 
-const CAST: [State, number][] = [['planned', 0], ['in-progress', 0], ['fixing', 0], ['qa', 0], ['pr-open', 0], ['waiting', 0], ['waiting', 1], ['needs-you', 0], ['done', 0]];
+const CAST: [State, number][] = [['planned', 0], ['in-progress', 0], ['waiting', 0], ['waiting', 1], ['needs-you', 0], ['done', 0]];
 
 // Dev-only view (?lab): every role side by side on the level HQ plateau, for judging the bodies, gear and poses by eye.
 const Y = heightAt(HQ[0], HQ[1]);

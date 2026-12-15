@@ -3,7 +3,7 @@ import type { Ticket } from '../../tickets.ts';
 import { stepOf, tint } from '../model.ts';
 import { STATE_COLOR } from '../colors.ts';
 
-const STEPS = ['planned', 'in progress', 'qa', 'PR', 'done'];
+const STEPS = ['planned', 'in progress', 'review', 'done'];
 
 const ago = (t: number) => {
   const m = Math.max(0, Math.floor((Date.now() - t) / 60000));

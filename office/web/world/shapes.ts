@@ -19,10 +19,8 @@ export const treeGeometry = () => join([at(new CylinderGeometry(0.15, 0.3, 5, 6)
 export const rockGeometry = () => new DodecahedronGeometry(1, 0);
 export const wireGeometry = () => join(([-1.4, 0, 1.4].map((x) => at(new CylinderGeometry(0.06, 0.06, 1.4, 5), x, 0.7, 0)) as BufferGeometry[]).concat([at(new BoxGeometry(3.2, 0.03, 0.03), 0, 0.5, 0.05), at(new BoxGeometry(3.2, 0.03, 0.03), 0, 1.0, -0.05), at(new TorusGeometry(0.3, 0.02, 4, 10), 0, 0.25, 0, 1.2)]));
 export const trapGeometry = () => join([at(new BoxGeometry(2.2, 0.2, 0.2), 0, 0.75, 0, 0, 0, 0.6), at(new BoxGeometry(2.2, 0.2, 0.2), 0, 0.75, 0, 0.6, 0.9, 0), at(new BoxGeometry(2.2, 0.2, 0.2), 0, 0.75, 0, -0.6, 1.8, 0.5)]);
-export const sandbagGeometry = () => join(Array.from({ length: 18 }, (_, k) => at(new SphereGeometry(1, 8, 6), ((k % 6) - 2.5 + (Math.floor(k / 6) % 2) * 0.5) * 1.05 * 1.6, 0.35 + Math.floor(k / 6) * 0.6, 0, 0, 0, 0, 0.99, 0.35, 0.58)));
 export const tentGeometry = () => join([at(new ConeGeometry(3.2, 2.8, 4), 0, 1.4, 0, 0, Math.PI / 4, 0), at(new BoxGeometry(4.6, 0.1, 4.6), 0, 0.05, 0)]);
 export const bunkerGeometry = () => join([at(new SphereGeometry(1, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), 0, 0, 0, 0, 0, 0, 3, 1.4, 3), at(new BoxGeometry(1.8, 0.35, 0.2), 0, 0.9, 2.55), at(new BoxGeometry(2.4, 0.5, 0.5), 0, 1.5, 2.2)]);
-export const wreckGeometry = () => join([at(new BoxGeometry(6, 1.3, 3.4), 0, 0.9, 0), at(new BoxGeometry(6.4, 0.7, 3.8), 0, 0.35, 0), at(new CylinderGeometry(1.35, 1.5, 0.9, 12), -0.2, 1.9, 0), at(new CylinderGeometry(0.16, 0.2, 4.6, 8), 2.8, 2.1, 0.6, 0, 0.2, 1.1)]);
 /** Broken walls with a leaning slab and rubble; `concrete` makes it taller and plainer. */
 export const ruinGeometry = (concrete = false) => {
   const h = concrete ? 7 : 5;

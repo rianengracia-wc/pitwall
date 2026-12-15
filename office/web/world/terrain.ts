@@ -7,8 +7,7 @@ type P = [number, number];
 
 // Where each state lives on the map (north is -z). Pads are flattened around each so agents always have level ground.
 export const SITES: Record<State, P> = {
-  planned: [-95, -55], 'needs-you': [-12, -80], qa: [85, -52], 'in-progress': [-78, 22],
-  'pr-open': [10, -18], fixing: [68, 50], waiting: [-25, 54], done: [114, 18],
+  planned: [-95, -55], 'needs-you': [-12, -80], 'in-progress': [-78, 22], waiting: [-25, 54], done: [114, 18],
 };
 export const HQ = SITES.planned;
 export const RIVER: P[] = [[150, -60], [100, -35], [60, -10], [20, 5], [-20, 15], [-60, 40], [-100, 70], [-150, 90]];

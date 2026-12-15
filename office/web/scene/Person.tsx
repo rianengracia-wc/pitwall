@@ -52,7 +52,7 @@ function Rigged({ ticket, tint, start, target, leaving, onGone, poseOverride, la
     const pose = poseOverride ?? poseFor(ticket.state, ticket.workerAlive);
     const want = r.arrived ? 'Idle' : running ? 'Run' : 'Walk';
     if (want !== current.current) { actions[current.current]?.fadeOut(0.25); actions[want]?.reset().fadeIn(0.25).play(); current.current = want; }
-    const heading = r.arrived ? (ticket.state === 'qa' ? Math.PI : 0) : r.heading;
+    const heading = r.arrived ? 0 : r.heading;
     face.current += Math.atan2(Math.sin(heading - face.current), Math.cos(heading - face.current)) * Math.min(1, dt * 8);
     clock.current += dt;
     const o = r.arrived ? offsetsFor(pose, clock.current) : { rots: [], lift: 0 };

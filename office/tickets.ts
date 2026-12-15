@@ -1,4 +1,4 @@
-export type State = 'planned' | 'in-progress' | 'fixing' | 'qa' | 'pr-open' | 'waiting' | 'needs-you' | 'done';
+export type State = 'planned' | 'in-progress' | 'waiting' | 'needs-you' | 'done';
 export type Ticket = { id: string; project: string; title: string; state: State; prUrl?: string; workerAlive: boolean; fixRound?: number; since?: number; waitNote?: string };
 
 type Item = { uid: string; owner?: { name?: string }; title: string; status: string; description?: string | null; links?: { kind: string; ref: string }[]; wait?: { text?: string; at?: number } | null; updatedAt?: number };

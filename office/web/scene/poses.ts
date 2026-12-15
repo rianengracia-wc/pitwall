@@ -13,7 +13,6 @@ export function offsetsFor(pose: Pose, t: number): Offsets {
   switch (pose) {
     case 'type': return { lift: -0.75, rots: [...SEAT, ['LeftArm', 'x', -0.9], ['RightArm', 'x', -0.9], ['LeftForeArm', 'x', -0.7 + fast * 0.1], ['RightForeArm', 'x', -0.7 - fast * 0.1]] };
     case 'rest': return { lift: -0.75, rots: [...SEAT, ['Head', 'x', 0.25]] };
-    case 'hammer': return { lift: 0, rots: [['RightArm', 'x', -1.1 + w * 0.7], ['RightForeArm', 'x', -0.8], ['LeftArm', 'x', -0.6], ['LeftForeArm', 'x', -0.8], ['Spine', 'x', 0.25]] };
     case 'aim': return { lift: 0, rots: [['LeftArm', 'x', -1.45], ['RightArm', 'x', -1.45], ['LeftForeArm', 'x', -0.3], ['RightForeArm', 'x', -0.3]] };
     case 'point': return { lift: 0, rots: [['RightArm', 'x', -1.2 + w * 0.1], ['RightForeArm', 'x', -0.1]] };
     case 'wave': return { lift: 0, rots: [['RightArm', 'z', -2.5 + Math.sin(t * 9) * 0.35]] };

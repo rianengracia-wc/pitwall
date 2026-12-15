@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bunkerGeometry, rockGeometry, ruinGeometry, sandbagGeometry, tentGeometry, treeGeometry, trapGeometry, wireGeometry, wreckGeometry } from './shapes.ts';
+import { bunkerGeometry, rockGeometry, ruinGeometry, tentGeometry, treeGeometry, trapGeometry, wireGeometry } from './shapes.ts';
 
 test('every obstacle shape builds into one non-empty geometry', () => {
-  const builds = { tree: treeGeometry, rock: rockGeometry, wire: wireGeometry, trap: trapGeometry, sandbag: sandbagGeometry, tent: tentGeometry, bunker: bunkerGeometry, wreck: wreckGeometry, ruin: () => ruinGeometry(false), building: () => ruinGeometry(true) };
+  const builds = { tree: treeGeometry, rock: rockGeometry, wire: wireGeometry, trap: trapGeometry, tent: tentGeometry, bunker: bunkerGeometry, building: () => ruinGeometry(true) };
   for (const [name, make] of Object.entries(builds)) {
     const g = make();
     assert.ok(g.attributes.position.count > 0, name);

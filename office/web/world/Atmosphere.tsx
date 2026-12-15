@@ -2,11 +2,10 @@ import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Sparkles } from '@react-three/drei';
 import type { Mesh, PointLight } from 'three';
-import { OBSTACLES, ZONES } from './layout.ts';
+import { ZONES } from './layout.ts';
 import { Fire, Smoke } from './Fire.tsx';
 
-const camp = ZONES.waiting, depot = ZONES.fixing;
-const wrecks = OBSTACLES.filter((o) => o.kind === 'wreck');
+const camp = ZONES.waiting;
 const HORIZON: [number, number][] = [[-140, -96], [128, -98], [-146, 10], [146, -20]];   // on land: the south edge is sea now
 
 // Distant flashes: now and then a bright burst on the horizon lights the ground for a moment.
@@ -36,9 +35,7 @@ function Tracers() {
 export function Atmosphere() {
   return (
     <>
-      {wrecks.slice(0, 2).map((w, i) => <Fire key={i} x={w.x} z={w.z} y={2.4} size={1.2} light={i === 0} />)}
       <Fire x={camp[0]} z={camp[1] + 10.4} size={0.9} light /><Fire x={camp[0] + 9.5} z={camp[1] - 4} y={0.9} size={0.5} />
-      <Fire x={depot[0] - 10} z={depot[1] - 3.4} y={1.6} size={0.8} light />
       {HORIZON.map(([x, z], i) => <group key={i}><Fire x={x} z={z} size={3} /><Smoke at={[x, 6, z]} size={16} rise={60} count={14} speed={0.02} color="#1f1b18" /></group>)}
       <Sparkles count={220} scale={[300, 14, 200]} size={3.4} speed={0.5} color="#ff9a45" position={[0, 8, 0]} />
       <Flashes /><Tracers />

@@ -26,7 +26,7 @@ test('shortestPath picks the shorter side of a square and reports unreachable no
 });
 
 test('route ends at its target, and a route to the same place is just that place', () => {
-  const a = stationFor('in-progress', 0), b = stationFor('qa', 2);
+  const a = stationFor('in-progress', 0), b = stationFor('waiting', 2);
   assert.deepEqual(route(a, b).at(-1), b);
   assert.deepEqual(route(a, a), [a]);
 });
@@ -40,7 +40,7 @@ test('every route between stations, and from the entrance, avoids water and obst
 });
 
 test('crossing the river goes over the bridge', () => {
-  const r = route(stationFor('planned', 0), stationFor('fixing', 0));
+  const r = route(stationFor('planned', 0), stationFor('waiting', 0));
   assert.ok(r.some((p) => p[0] === ROAD_NODES.b1[0] && p[1] === ROAD_NODES.b1[1]));
   assert.ok(r.some((p) => p[0] === ROAD_NODES.b2[0] && p[1] === ROAD_NODES.b2[1]));
 });

@@ -1,12 +1,11 @@
-import { useMemo, useRef } from 'react';
+import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import type { Group, MeshBasicMaterial, PointLight, Sprite } from 'three';
+import type { PointLight, Sprite } from 'three';
 import type { Ticket } from '../../tickets.ts';
 import { Sign } from '../scene/kit.tsx';
 import { ZONES } from './layout.ts';
 import { heightAt } from './terrain.ts';
 import { Prop } from './Prop.tsx';
-import { sandbagGeometry, wreckGeometry } from './shapes.ts';
 
 // A block standing on the ground at world (x, z); `y` lifts it further (for things on tables).
 function Blk({ x, z, w, h, d, color, glow, rot = 0, y = 0 }: { x: number; z: number; w: number; h: number; d: number; color: string; glow?: string; rot?: number; y?: number }) {
@@ -44,21 +43,6 @@ function SupplyYard() {
   </>);
 }
 
-function Range({ live }: { live: boolean }) {
-  const [cx, cz] = ZONES.qa, mats = useRef<MeshBasicMaterial[]>([]), geo = useMemo(sandbagGeometry, []);
-  useFrame(({ clock }) => mats.current.forEach((m, i) => m?.color.set(live && Math.sin(clock.elapsedTime * 7 + i * 2) > 0.6 ? '#ffffff' : '#FF4655')));
-  return (<>
-    {[-4, 0, 4].map((dx, i) => (
-      <group key={dx}>
-        <Blk x={cx + dx} z={cz - 12} w={1.3} h={2.4} d={0.12} color="#1c1c1a" />
-        <mesh position={[cx + dx, heightAt(cx + dx, cz - 12) + 1.5, cz - 11.92]}><circleGeometry args={[0.45, 20]} /><meshBasicMaterial ref={(m) => { if (m) mats.current[i] = m; }} color="#FF4655" toneMapped={false} /></mesh>
-      </group>
-    ))}
-    <mesh geometry={geo} position={[cx, heightAt(cx, cz - 9.8), cz - 9.8]} scale={1.3} castShadow receiveShadow><meshStandardMaterial color="#a89270" roughness={1} /></mesh>
-    <Post x={cx - 6} z={cz + 10.8} text="RANGE" fg="#ff8a80" />
-  </>);
-}
-
 function Mast({ alarm }: { alarm: boolean }) {
   const [cx, cz] = ZONES['needs-you'], y = heightAt(cx, cz), lamp = useRef<Sprite>(null), light = useRef<PointLight>(null);
   useFrame(({ clock }) => { const on = alarm ? Math.sin(clock.elapsedTime * 5) > 0 : Math.sin(clock.elapsedTime * 1.2) > 0.9; if (lamp.current) lamp.current.visible = on; if (light.current) light.current.intensity = on ? (alarm ? 90 : 25) : 0; });
@@ -68,32 +52,6 @@ function Mast({ alarm }: { alarm: boolean }) {
     <sprite ref={lamp} position={[cx, y + 13.4, cz - 11]} scale={[1.4, 1.4, 1]}><spriteMaterial color="#ff2b2b" toneMapped={false} /></sprite>
     <pointLight ref={light} position={[cx, y + 13, cz - 11]} color="#ff3030" distance={36} decay={1.6} />
     <Post x={cx + 6} z={cz + 10.8} text="ALERT" fg="#ff8a80" />
-  </>);
-}
-
-function RepairDepot() {
-  const [cx, cz] = ZONES.fixing, geo = useMemo(wreckGeometry, []);
-  return (<>
-    <mesh geometry={geo} position={[cx + 10.5, heightAt(cx + 10.5, cz - 1) - 0.1, cz - 1]} rotation-y={0.4} castShadow receiveShadow><meshStandardMaterial color="#262521" roughness={0.85} metalness={0.4} /></mesh>
-    <Prop id="Barrel_01" x={cx - 10.5} z={cz - 4} s={2} /><Prop id="Barrel_01" x={cx - 10.5} z={cz - 2.8} s={2} /><Prop id="Barrel_01" x={cx - 9.5} z={cz - 3.4} s={2} />
-    <Blk x={cx} z={cz + 10.8} w={5} h={0.9} d={0.8} color="#3b3a34" /><Prop id="metal_jerrycan_green" x={cx - 1} z={cz + 10.8} s={2} lift={0.9} />
-    {[0, 1, 2].map((k) => <mesh key={k} position={[cx - 9, heightAt(cx - 9, cz + 9) + 0.25 + k * 0.5, cz + 9]} rotation-x={Math.PI / 2} castShadow><torusGeometry args={[0.55, 0.25, 8, 14]} /><meshStandardMaterial color="#1b1b19" roughness={1} /></mesh>)}
-    <Post x={cx + 6} z={cz + 10.8} text="REPAIR" fg="#ffb347" />
-  </>);
-}
-
-function Checkpoint({ open }: { open: boolean }) {
-  const [cx, cz] = ZONES['pr-open'], arm = useRef<Group>(null), z = cz + 9.5;
-  useFrame((_, dt) => { if (arm.current) arm.current.rotation.z += ((open ? 1.2 : 0) - arm.current.rotation.z) * Math.min(1, dt * 3); });
-  return (<>
-    {[-9, -6.5, -4, 4, 6.5, 9].map((dx) => <Prop key={dx} id="concrete_road_barrier" x={cx + dx} z={z} s={1.8} />)}
-    <Blk x={cx - 3} z={z} w={0.3} h={1.7} d={0.3} color="#2b2a26" />
-    <group ref={arm} position={[cx - 3, heightAt(cx - 3, z) + 1.6, z]}>
-      {[0, 1, 2, 3].map((k) => <mesh key={k} position={[1.4 + k * 1.4, 0, 0]} castShadow><boxGeometry args={[1.4, 0.2, 0.2]} /><meshStandardMaterial color={k % 2 ? '#ece8e1' : '#c0392b'} /></mesh>)}
-    </group>
-    <Blk x={cx + 7.5} z={cz + 6.5} w={2.4} h={2.4} d={2.4} color="#4a4a3a" /><Blk x={cx + 7.5} z={cz + 6.5} w={2.8} h={0.15} d={2.8} color="#2b2a26" y={2.4} />
-    <Prop id="street_lamp_01" x={cx - 6} z={cz + 10.5} s={1.6} />
-    <Post x={cx + 6} z={cz + 10.8} text="CHECKPOINT" fg="#9fe8d4" />
   </>);
 }
 
@@ -119,7 +77,7 @@ function LandingZone() {
 }
 
 export function Sets({ tickets }: { tickets: Ticket[] }) {
-  const has = (s: Ticket['state'], alive = false) => tickets.some((t) => t.state === s && (!alive || t.workerAlive));
-  return <><Headquarters /><SupplyYard /><Range live={has('qa', true)} /><Mast alarm={has('needs-you')} /><RepairDepot /><Checkpoint open={has('pr-open')} /><Camp /><LandingZone /></>;
+  const alarm = tickets.some((t) => t.state === 'needs-you');
+  return <><Headquarters /><SupplyYard /><Mast alarm={alarm} /><Camp /><LandingZone /></>;
 }
 

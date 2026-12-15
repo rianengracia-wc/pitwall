@@ -10,21 +10,13 @@ test('every state has a role', () => {
   for (const s of states) { const r = roleFor(s, 0); assert.ok(r.kind, s); assert.ok(['soldier', 'woman'].includes(r.body), s); }
 });
 
-test('a fixing ticket is a woman medic with an armband and a medical box', () => {
-  const r = roleFor('fixing', 0);
-  assert.equal(r.kind, 'medic'); assert.equal(r.body, 'woman');
-  assert.ok(r.gear.includes('armband') && r.gear.includes('medbox'));
-});
-
-test('qa and pr-open carry a rifle, planned carries a pistol and a clipboard', () => {
-  assert.ok(roleFor('qa', 0).gear.includes('rifle'));
-  assert.ok(roleFor('pr-open', 0).gear.includes('rifle'));
+test('planned carries a pistol and a clipboard', () => {
   assert.ok(roleFor('planned', 0).gear.includes('pistol') && roleFor('planned', 0).gear.includes('clipboard'));
 });
 
 test('roles by state match the table', () => {
   const kinds = Object.fromEntries(states.map((s) => [s, roleFor(s, 0).kind]));
-  assert.deepEqual(kinds, { planned: 'officer', 'in-progress': 'engineer', fixing: 'medic', qa: 'rifleman', 'pr-open': 'guard', waiting: 'civilian', 'needs-you': 'operator', done: 'celebrant' });
+  assert.deepEqual(kinds, { planned: 'officer', 'in-progress': 'engineer', waiting: 'civilian', 'needs-you': 'operator', done: 'celebrant' });
 });
 
 test('civilians alternate body by index and carry no gear', () => {

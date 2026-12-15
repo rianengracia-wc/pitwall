@@ -6,10 +6,10 @@ import type { Ticket } from '../tickets.ts';
 const t = (id: string, state: Ticket['state'], project = 'a'): Ticket => ({ id, project, title: id, state, workerAlive: false });
 
 test('slots numbers tickets within their state, in input order', () => {
-  const s = slots([t('1', 'in-progress'), t('2', 'qa'), t('3', 'in-progress')]);
+  const s = slots([t('1', 'in-progress'), t('2', 'waiting'), t('3', 'in-progress')]);
   assert.deepEqual(s.get('1'), { state: 'in-progress', index: 0 });
   assert.deepEqual(s.get('3'), { state: 'in-progress', index: 1 });
-  assert.deepEqual(s.get('2'), { state: 'qa', index: 0 });
+  assert.deepEqual(s.get('2'), { state: 'waiting', index: 0 });
 });
 
 test('stationFor starts at the position centre and spreads outward', () => {
@@ -18,9 +18,10 @@ test('stationFor starts at the position centre and spreads outward', () => {
   for (let i = 1; i < 6; i++) assert.ok(d(i) >= d(i - 1) - 1e-9);
 });
 
-test('stepOf maps fixing to the building step and done to the last', () => {
-  assert.equal(stepOf('fixing'), 1);
-  assert.equal(stepOf('done'), 4);
+test('stepOf maps in-progress to the building step, waiting to review and done to the last', () => {
+  assert.equal(stepOf('in-progress'), 1);
+  assert.equal(stepOf('waiting'), 2);
+  assert.equal(stepOf('done'), 3);
 });
 
 test('tint is stable per project and differs between projects', () => {
