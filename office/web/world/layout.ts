@@ -2,7 +2,8 @@ import { distToLine, groundAt, isWater, MAP, nearestDry, slopeAt, SITES, TRENCHE
 import type { State } from '../../tickets.ts';
 
 type P = [number, number];
-export type Obstacle = { kind: 'ruin' | 'wire' | 'trap' | 'tree' | 'rock' | 'wreck' | 'bunker' | 'sandbag' | 'tent' | 'building'; x: number; z: number; r: number };
+export const KINDS = ['ruin', 'wire', 'trap', 'tree', 'rock', 'wreck', 'bunker', 'sandbag', 'tent', 'building', 'fort'] as const;
+export type Obstacle = { kind: (typeof KINDS)[number]; x: number; z: number; r: number };
 
 export const ZONES = SITES;
 export const ENTRANCE: P = [-145, 40];
@@ -37,6 +38,7 @@ function place(kind: Obstacle['kind'], count: number, r: number, around: P | nul
     OBSTACLES.push({ kind, x: +x.toFixed(2), z: +z.toFixed(2), r }); made++;
   }
 }
+OBSTACLES.push({ kind: 'fort', x: SITES.planned[0], z: SITES.planned[1] - 17, r: 7 });   // the HQ fort, reserved first so nothing else lands on it
 place('building', 4, 6, SITES.planned, 0, { ring: true });
 place('ruin', 10, 5, SITES.qa, 38);
 for (const t of TRENCHES) for (let i = 1; i < t.length; i++) { const m: P = [(t[i - 1][0] + t[i][0]) / 2, (t[i - 1][1] + t[i][1]) / 2]; place('wire', 3, 1.5, m, 12); place('trap', 3, 1.3, m, 10); }
