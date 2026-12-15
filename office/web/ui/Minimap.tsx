@@ -3,6 +3,7 @@ import type { Ticket } from '../../tickets.ts';
 import { ROAD_EDGES, ROAD_NODES, ZONES } from '../world/layout.ts';
 import { groundAt, isWater, MAP, nearestDry } from '../world/terrain.ts';
 import { slots, stationFor, tint } from '../model.ts';
+import { STATE_COLOR } from '../colors.ts';
 
 const W = 240, H = 160, sx = (x: number) => ((x - MAP.minX) / (MAP.maxX - MAP.minX)) * W, sz = (z: number) => ((z - MAP.minZ) / (MAP.maxZ - MAP.minZ)) * H;
 
@@ -27,8 +28,7 @@ export function Minimap({ pool, projects, onGo }: { pool: Ticket[]; projects: st
     g.drawImage(base, 0, 0);
     g.strokeStyle = 'rgba(30,26,22,.9)'; g.lineWidth = 1.5;
     for (const [a, b] of ROAD_EDGES) { g.beginPath(); g.moveTo(sx(ROAD_NODES[a][0]), sz(ROAD_NODES[a][1])); g.lineTo(sx(ROAD_NODES[b][0]), sz(ROAD_NODES[b][1])); g.stroke(); }
-    g.strokeStyle = '#17E0B5'; g.lineWidth = 1;
-    for (const [x, z] of Object.values(ZONES)) g.strokeRect(sx(x) - 3, sz(z) - 3, 6, 6);
+    for (const [state, [x, z]] of Object.entries(ZONES)) { g.fillStyle = STATE_COLOR[state as keyof typeof STATE_COLOR]; g.fillRect(sx(x) - 4, sz(z) - 4, 8, 8); g.strokeStyle = '#0F1923'; g.lineWidth = 1; g.strokeRect(sx(x) - 4, sz(z) - 4, 8, 8); }
     const at = slots(pool);
     for (const t of pool) { const s = at.get(t.id)!, [x, z] = stationFor(s.state, s.index); g.fillStyle = tint(t.project, projects); g.beginPath(); g.arc(sx(x), sz(z), 2.6, 0, 7); g.fill(); }
   }, [pool, projects, base]);

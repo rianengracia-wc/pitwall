@@ -32,3 +32,19 @@ canvas { display: block; }
 @media (max-width: 760px) { .hint { display: none; } .card { width: calc(100vw - 28px); } }
 .minimap { position: fixed; left: 14px; bottom: 58px; width: 240px; height: 160px; background: #000; border-left: 4px solid var(--red); cursor: crosshair; opacity: .95; }
 @media (max-width: 760px) { .minimap { width: 160px; height: 107px; } }
+
+.zone { display: flex; align-items: center; gap: 8px; background: rgba(15,25,35,.86); border-left: 4px solid var(--red); padding: 4px 10px 4px 8px; white-space: nowrap; cursor: pointer; pointer-events: auto; clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+.zone b { font-size: 19px; letter-spacing: .1em; } .zone span { font-size: 13px; letter-spacing: .12em; opacity: .75; }
+.zone i { font-style: normal; font-weight: 700; font-size: 15px; color: #0F1923; min-width: 22px; text-align: center; padding: 0 6px; }
+.tag { display: inline-flex; align-items: center; gap: 6px; }
+.tag .proj, .card .proj { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+.tag[data-near="0"] .full, .tag[data-near="1"] .short { display: none; }
+.feed { position: fixed; left: 50%; bottom: 56px; transform: translateX(-50%); width: min(460px, calc(100vw - 560px)); background: rgba(31,35,38,.9); padding: 6px 0; max-height: 34vh; overflow: hidden; }
+.feed h4 { margin: 0; padding: 2px 12px 4px; font-size: 13px; letter-spacing: .16em; opacity: .6; }
+.feed .line { padding: 3px 12px; font-size: 15px; letter-spacing: .05em; border-left: 3px solid var(--red); margin-bottom: 2px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.feed .line:hover { background: #2c333a; }
+.legend { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 380px; background: rgba(31,35,38,.97); padding: 14px 18px; border-left: 4px solid var(--teal); cursor: pointer; }
+.legend h4 { margin: 0 0 8px; font-size: 20px; letter-spacing: .14em; } .legend small { opacity: .5; font-size: 13px; }
+.legend .row2 { display: flex; align-items: center; gap: 10px; padding: 3px 0; font-size: 17px; letter-spacing: .06em; } .legend .row2 i { width: 12px; height: 12px; display: inline-block; flex: none; } .legend .row2 span { opacity: .65; margin-left: auto; font-size: 14px; }
+.legend p { margin: 10px 0 0; font-size: 14px; letter-spacing: .04em; opacity: .75; text-transform: none; }
+@media (max-width: 1100px) { .feed { left: 14px; transform: none; bottom: 230px; width: 300px; } }

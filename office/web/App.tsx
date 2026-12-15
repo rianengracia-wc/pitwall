@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Ticket } from '../tickets.ts';
 import { applyFilter } from './model.ts';
 import { useTickets } from './useTickets.ts';
@@ -11,6 +11,9 @@ import { Minimap } from './ui/Minimap.tsx';
 import { Lab } from './scene/Lab.tsx';
 import { Controls } from './ui/Controls.tsx';
 import { Guard } from './ui/Guard.tsx';
+import { Feed } from './ui/Feed.tsx';
+import { Legend } from './ui/Legend.tsx';
+import { feedFor, pushFeed, type FeedItem } from './legend.ts';
 
 const hasWebGL = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } };
 
@@ -22,6 +25,16 @@ export function App() {
   const toggleQuality = () => setHigh((h) => { try { localStorage.setItem('office-quality', h ? 'low' : 'high'); } catch { /* private window: the choice just is not remembered */ } return !h; });
   const gl = useMemo(hasWebGL, []), [failed, setFailed] = useState(false), canvas = gl && !failed;   // a scene that throws falls back to the flat list
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(id); }, []);
+  const [labels, setLabels] = useState(() => { try { return localStorage.getItem('office-labels') !== 'off'; } catch { return true; } });
+  const [legend, setLegend] = useState(false), [feed, setFeed] = useState<FeedItem[]>([]), prev = useRef<Ticket[] | null>(null);
+  const toggleLabels = () => setLabels((l) => { try { localStorage.setItem('office-labels', l ? 'off' : 'on'); } catch { /* not remembered */ } return !l; });
+  const go = (x: number, z: number) => { setPicked(null); setFly((f) => ({ x, z, n: (f?.n ?? 0) + 1 })); };
+  useEffect(() => {
+    if (updatedAt === null) return;
+    const items = feedFor(prev.current, tickets); prev.current = tickets;
+    if (items.length) setFeed((f) => pushFeed(f, items));
+  }, [tickets, updatedAt]);
+  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key.toLowerCase() === 'l' && !e.metaKey && !e.ctrlKey && !e.altKey) setLegend((o) => !o); }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, []);
   const projects = useMemo(() => [...new Set(tickets.map((t) => t.project))].sort(), [tickets]);
   const selected = projects.includes(choice) ? choice : 'all';
   const pool = useMemo(() => applyFilter(tickets, selected), [tickets, selected]);
@@ -29,7 +42,7 @@ export function App() {
 
   return (
     <>
-      {canvas && <Guard onError={() => setFailed(true)}><Scene pool={pool} projects={projects} onPick={setPicked} focus={card} fly={fly} resets={resets} high={high} /></Guard>}
+      {canvas && <Guard onError={() => setFailed(true)}><Scene pool={pool} projects={projects} onPick={setPicked} focus={card} fly={fly} resets={resets} high={high} labels={labels} onGo={go} /></Guard>}
       <Hud pool={pool} />
       <Filters projects={projects} selected={selected} onSelect={setChoice} />
       <div className={`updated${error ? ' bad' : ''}`}>{error ? 'ORCA UNREACHABLE' : updatedAt === null ? 'CONNECTING' : `UPDATED ${Math.round((now - updatedAt) / 1000)}S AGO`}</div>
@@ -39,8 +52,10 @@ export function App() {
         <ul className="list">{pool.map((t) => <li key={t.id}>[{t.project}] [{t.state}] {t.title}{t.workerAlive ? ' (worker alive)' : ''}{t.fixRound ? ` fix round ${t.fixRound}` : ''}{t.prUrl && <> <a href={t.prUrl} style={{ color: '#17E0B5' }}>PR</a></>}</li>)}</ul>
       )}
       <Card ticket={card} projects={projects} />
-      {canvas && <Controls high={high} onQuality={toggleQuality} onReset={() => { setPicked(null); setFly(null); setResets((n) => n + 1); }} />}
-      {canvas && <Minimap pool={pool} projects={projects} onGo={(x, z) => { setPicked(null); setFly((f) => ({ x, z, n: (f?.n ?? 0) + 1 })); }} />}
+      {canvas && <Controls high={high} labels={labels} onLabels={toggleLabels} onLegend={() => setLegend((o) => !o)} onQuality={toggleQuality} onReset={() => { setPicked(null); setFly(null); setResets((n) => n + 1); }} />}
+      {canvas && <Minimap pool={pool} projects={projects} onGo={go} />}
+      {canvas && labels && <Feed items={feed} onGo={go} />}
+      <Legend open={legend} onClose={() => setLegend(false)} />
     </>
   );
 }

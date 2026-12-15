@@ -1,8 +1,10 @@
 import { Component, Suspense, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Html, useAnimations, useGLTF } from '@react-three/drei';
+import { useAnimations, useGLTF } from '@react-three/drei';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import type { Group, Mesh, Object3D } from 'three';
+import type { RefObject } from 'react';
+import { AgentTag } from './AgentTag.tsx';
 import type { Ticket } from '../../tickets.ts';
 import { poseFor, stepToward } from './actors.ts';
 import { route } from './path.ts';
@@ -12,9 +14,9 @@ import { applyOffsets, offsetsFor } from './poses.ts';
 const URL = '/models/Soldier.glb', SCALE = 1.6, WALK = 4.5, RUN = 9, RUN_OVER = 20;   // run when more than 20 units of route remain
 const BONE_NAMES = ['LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm', 'LeftUpLeg', 'RightUpLeg', 'LeftLeg', 'RightLeg', 'Spine', 'Head'];
 
-export type PersonProps = { ticket: Ticket; tint: string; start: [number, number]; target: [number, number]; leaving?: boolean; onGone?: () => void; poseOverride?: ReturnType<typeof poseFor> };
+export type PersonProps = { ticket: Ticket; tint: string; start: [number, number]; target: [number, number]; leaving?: boolean; onGone?: () => void; poseOverride?: ReturnType<typeof poseFor>; labels?: boolean; tagOk?: RefObject<Set<string>> };
 
-function Rigged({ ticket, tint, start, target, leaving, onGone, poseOverride }: PersonProps) {
+function Rigged({ ticket, tint, start, target, leaving, onGone, poseOverride, labels, tagOk }: PersonProps) {
   const gltf = useGLTF(URL);
   const body = useMemo(() => clone(gltf.scene), [gltf.scene]);
   const root = useRef<Group>(null), pos = useRef<[number, number]>(start), path = useRef(route(start, target)), goal = useRef(String(target)), face = useRef(0), clock = useRef(Math.random() * 6), current = useRef('Idle');
@@ -49,18 +51,19 @@ function Rigged({ ticket, tint, start, target, leaving, onGone, poseOverride }: 
   return (
     <group ref={root} position={[start[0], 0, start[1]]} scale={SCALE}>
       <group rotation={[0, Math.PI, 0]}><primitive object={body} /></group>
-      <Html position={[0, 2.15, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}><div className="tag" style={{ borderLeftColor: tint }}>{ticket.title}</div></Html>
+      <AgentTag ticket={ticket} tint={tint} y={2.15} at={root} labels={labels} tagOk={tagOk} />
     </group>
   );
 }
 
-function Fallback({ ticket, tint, target, leaving, onGone }: PersonProps) {
+function Fallback({ ticket, tint, target, leaving, onGone, labels, tagOk }: PersonProps) {
+  const me = useRef<Group>(null);
   useEffect(() => { if (leaving) onGone?.(); }, [leaving, onGone]);   // a figure told to leave must still go, even without the model
   return (
-    <group position={[target[0], heightAt(target[0], target[1]), target[1]]}>
+    <group ref={me} position={[target[0], heightAt(target[0], target[1]), target[1]]}>
       <mesh position={[0, 1.3, 0]} castShadow><capsuleGeometry args={[0.4, 1.2, 4, 8]} /><meshStandardMaterial color={tint} /></mesh>
       <mesh position={[0, 2.5, 0]} castShadow><sphereGeometry args={[0.35, 12, 12]} /><meshStandardMaterial color="#ECE8E1" /></mesh>
-      <Html position={[0, 3.2, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}><div className="tag" style={{ borderLeftColor: tint }}>{ticket.title}</div></Html>
+      <AgentTag ticket={ticket} tint={tint} y={3.2} at={me} labels={labels} tagOk={tagOk} />
     </group>
   );
 }
