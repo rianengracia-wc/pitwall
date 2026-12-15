@@ -86,3 +86,14 @@ The war map has terrain and props but one unarmed soldier model for every agent,
 - Camera shake when a blast lands near the view: small, brief, and zero beyond 80 units from the camera target.
 - Sound, synthesized in the page (no audio files): gunfire, blasts, a low rumble. Browsers only allow audio after a user click, so it starts on the first click; a mute button, remembered in `localStorage` inside try/catch. Volume falls with distance and is zero beyond 150 units.
 - Low quality removes explosion visuals, debris, shake and ambient effects; sound still works unless muted.
+
+## Revision 5: legibility (what is happening, at a glance)
+The war map has a lot going on and nothing on it says which place is which state. Add a light legibility layer, built on the current map before the war-life work.
+
+- One colour per state, used everywhere (scoreboard, panel badges, card timeline, minimap, zone labels, ground rings, agent tags). Planned blue, building teal, fixing orange, qa red, pr-open purple, waiting grey-blue, needs-you gold, done green.
+- A zone label over every position, readable from the overview: place name, a plain word (planning, building, fixing, testing, in review, waiting, needs you, shipped) and a ticket count; dimmed when empty; clicking it flies the camera there.
+- A coloured ground ring around each position (bright when it has tickets, dim when empty) and a thin light beam over active positions so activity shows from far away.
+- Detail by distance: far = zone labels, rings and beams only; closer = agent tags fade in (nearest 12 only); close = full ticket title.
+- A "What's happening" feed of plain sentences, newest first, at most 8 lines, built from real changes only (empty on first load; a poll with no change adds nothing); a line click flies to that place.
+- A legend (button and `L` key) explaining the colours and places, and a Labels switch that hides labels, tags and the feed (rings stay), remembered in `localStorage` inside try/catch.
+- Not overwhelming: fades and caps, not more permanent text on screen.
