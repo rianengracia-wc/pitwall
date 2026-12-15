@@ -73,3 +73,9 @@ The war map has terrain and props but one unarmed soldier model for every agent,
 - Vehicles are built from shapes (hull, tracks and wheels, turret, barrel; helicopter body, tail, spinning rotors); no free military vehicle models exist in the sources checked.
 - Kept unchanged: the data feed, state mapping, filter, panel, card, minimap, routing, terrain and the quality switch.
 - Honest limits: stylized, not photoreal; vehicles are shapes; the Michelle retarget is unverified; a war theme stays generic (no real insignia, flags or named conflicts).
+
+### Revision 4 addendum: enemies mean something
+- Enemies are raiders tied to the data: a ticket in `fixing` brings one raider per fix round (at least 1, at most 4) who open fire on that ticket's position; when the ticket leaves `fixing` they go down and disappear. A ticket in `needs-you` brings one scout on the ridge. At most 12 enemies in total.
+- Enemies have dark uniforms, no name tag and no state colour, and are never counted in the scoreboard, panel or minimap's ticket dots. They appear in place (dust puff) and go down in place; they do not walk across the map.
+- Enemy positions are deterministic, dry, gentle, clear of obstacles and at least 15 units from the position they attack. Enemies show in low quality too (they are data), without the effects.
+- Everything else in Revision 4 (roles, models, gear, ambient extras, gunfire) stands.
