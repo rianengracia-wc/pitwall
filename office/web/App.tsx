@@ -6,7 +6,8 @@ import { Hud } from './ui/Hud.tsx';
 import { Filters } from './ui/Filters.tsx';
 import { Panel } from './ui/Panel.tsx';
 import { Card } from './ui/Card.tsx';
-import { Scene } from './scene/Scene.tsx';
+import { Scene, type Fly } from './scene/Scene.tsx';
+import { Minimap } from './ui/Minimap.tsx';
 import { Lab } from './scene/Lab.tsx';
 import { Controls } from './ui/Controls.tsx';
 
@@ -15,7 +16,7 @@ const hasWebGL = () => { try { return !!document.createElement('canvas').getCont
 export function App() {
   if (location.search.includes('lab')) return <Lab />;
   const { tickets, updatedAt, error } = useTickets();
-  const [choice, setChoice] = useState('all'), [picked, setPicked] = useState<Ticket | null>(null), [now, setNow] = useState(Date.now()), [resets, setResets] = useState(0);
+  const [choice, setChoice] = useState('all'), [picked, setPicked] = useState<Ticket | null>(null), [now, setNow] = useState(Date.now()), [resets, setResets] = useState(0), [fly, setFly] = useState<Fly | null>(null);
   const [high, setHigh] = useState(() => { try { return localStorage.getItem('office-quality') !== 'low'; } catch { return true; } });
   const toggleQuality = () => setHigh((h) => { try { localStorage.setItem('office-quality', h ? 'low' : 'high'); } catch { /* private window: the choice just is not remembered */ } return !h; });
   const gl = useMemo(hasWebGL, []);
@@ -27,7 +28,7 @@ export function App() {
 
   return (
     <>
-      {gl && <Scene pool={pool} projects={projects} onPick={setPicked} focus={card} resets={resets} high={high} />}
+      {gl && <Scene pool={pool} projects={projects} onPick={setPicked} focus={card} fly={fly} resets={resets} high={high} />}
       <Hud pool={pool} />
       <Filters projects={projects} selected={selected} onSelect={setChoice} />
       <div className={`updated${error ? ' bad' : ''}`}>{error ? 'ORCA UNREACHABLE' : updatedAt === null ? 'CONNECTING' : `UPDATED ${Math.round((now - updatedAt) / 1000)}S AGO`}</div>
@@ -37,7 +38,8 @@ export function App() {
         <ul className="list">{pool.map((t) => <li key={t.id}>[{t.project}] [{t.state}] {t.title}{t.workerAlive ? ' (worker alive)' : ''}{t.fixRound ? ` fix round ${t.fixRound}` : ''}{t.prUrl && <> <a href={t.prUrl} style={{ color: '#17E0B5' }}>PR</a></>}</li>)}</ul>
       )}
       <Card ticket={card} projects={projects} />
-      {gl && <Controls high={high} onQuality={toggleQuality} onReset={() => { setPicked(null); setResets((n) => n + 1); }} />}
+      {gl && <Controls high={high} onQuality={toggleQuality} onReset={() => { setPicked(null); setFly(null); setResets((n) => n + 1); }} />}
+      {gl && <Minimap pool={pool} projects={projects} onGo={(x, z) => { setPicked(null); setFly((f) => ({ x, z, n: (f?.n ?? 0) + 1 })); }} />}
     </>
   );
 }

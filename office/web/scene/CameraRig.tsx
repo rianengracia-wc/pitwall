@@ -1,18 +1,39 @@
-import type { ElementRef, RefObject } from 'react';
+import { useEffect, useRef, type ElementRef, type RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { OrbitControls } from '@react-three/drei';
 import { Vector3 } from 'three';
+import { groundAt, MAP } from '../world/terrain.ts';
 
 export type Goal = { pos: Vector3; target: Vector3 };
-export const HOME: Goal = { pos: new Vector3(-2, 22, 26), target: new Vector3(-2, 0, 0) };
-export const goalAt = (x: number, z: number): Goal => ({ pos: new Vector3(x, 9, z + 12), target: new Vector3(x, 1.2, z) });
+export const HOME: Goal = { pos: new Vector3(0, 150, 170), target: new Vector3(0, 0, 0) };
+export const goalAt = (x: number, z: number): Goal => { const h = groundAt(x, z); return { pos: new Vector3(x, h + 16, z + 26), target: new Vector3(x, h + 1.5, z) }; };
 
-// Eases the camera toward a goal until the user drags (`live` is cleared by the controls' onStart).
+const KEYS = new Set(['w', 'a', 's', 'd', 'arrowup', 'arrowleft', 'arrowdown', 'arrowright']);
+const fwd = new Vector3(), right = new Vector3(), move = new Vector3();
+
+// Eases the camera toward a goal until the user drags or pans, adds WASD and arrow panning, and keeps the camera off the ground.
 export function CameraRig({ ctl, goal, live }: { ctl: RefObject<ElementRef<typeof OrbitControls> | null>; goal: Goal | null; live: RefObject<boolean> }) {
-  useFrame(({ camera }) => {
+  const held = useRef(new Set<string>());
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => { const k = e.key.toLowerCase(); if (KEYS.has(k) && !e.metaKey && !e.ctrlKey) { held.current.add(k); live.current = false; } };
+    const up = (e: KeyboardEvent) => held.current.delete(e.key.toLowerCase());
+    addEventListener('keydown', down); addEventListener('keyup', up);
+    return () => { removeEventListener('keydown', down); removeEventListener('keyup', up); };
+  }, [live]);
+  useFrame(({ camera }, dt) => {
     const c = ctl.current;
-    if (!c || !goal || !live.current) return;
-    camera.position.lerp(goal.pos, 0.06); c.target.lerp(goal.target, 0.06); c.update();
+    if (!c) return;
+    if (goal && live.current) { camera.position.lerp(goal.pos, 0.06); c.target.lerp(goal.target, 0.06); }
+    if (held.current.size) {
+      fwd.subVectors(c.target, camera.position).setY(0).normalize(); right.set(-fwd.z, 0, fwd.x);
+      move.set(0, 0, 0);
+      for (const k of held.current) { if (k === 'w' || k === 'arrowup') move.add(fwd); if (k === 's' || k === 'arrowdown') move.sub(fwd); if (k === 'd' || k === 'arrowright') move.add(right); if (k === 'a' || k === 'arrowleft') move.sub(right); }
+      move.multiplyScalar(Math.max(18, camera.position.distanceTo(c.target) * 0.7) * dt);
+      camera.position.add(move); c.target.add(move);
+    }
+    c.target.x = Math.max(MAP.minX, Math.min(MAP.maxX, c.target.x)); c.target.z = Math.max(MAP.minZ, Math.min(MAP.maxZ, c.target.z));
+    camera.position.y = Math.max(camera.position.y, groundAt(camera.position.x, camera.position.z) + 1.5);
+    c.update();
   });
   return null;
 }

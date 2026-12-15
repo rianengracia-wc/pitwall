@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { heightAt, groundAt, isWater, slopeAt, WATER_LEVEL, HQ, RIVER, TRENCHES, CRATERS, BRIDGE } from './terrain.ts';
+import { heightAt, groundAt, isWater, nearestDry, MAP, slopeAt, WATER_LEVEL, HQ, RIVER, TRENCHES, CRATERS, BRIDGE } from './terrain.ts';
 
 const mid = (a: [number, number], b: [number, number]): [number, number] => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 const normal = (a: [number, number], b: [number, number]): [number, number] => { const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz); return [-dz / l, dx / l]; };
@@ -45,4 +45,15 @@ test('slopeAt is small on the plateau and large on the trench wall', () => {
   assert.ok(slopeAt(HQ[0], HQ[1]) < 0.05);
   const [a, b] = [TRENCHES[0][0], TRENCHES[0][1]], [mx, mz] = mid(a, b), [nx, nz] = normal(a, b);
   assert.ok(slopeAt(mx + nx * 1.2, mz + nz * 1.2) > 0.4);
+});
+
+test('nearestDry keeps a dry point, moves a water point to dry ground, and pulls an out-of-bounds point in', () => {
+  const [mx, mz] = mid(RIVER[1], RIVER[2]);
+  assert.deepEqual(nearestDry(HQ[0], HQ[1]), HQ);
+  const w = nearestDry(mx, mz);
+  assert.equal(isWater(...w), false);
+  assert.ok(Math.hypot(w[0] - mx, w[1] - mz) <= 12);
+  const o = nearestDry(MAP.maxX + 50, 0);
+  assert.ok(o[0] <= MAP.maxX && isWater(...o) === false);
+  assert.ok(Math.hypot(o[0] - MAP.maxX, o[1]) <= 12, 'lands near the nearest edge, not a corner');
 });

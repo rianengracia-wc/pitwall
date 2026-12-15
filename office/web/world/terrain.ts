@@ -11,7 +11,7 @@ export const SITES: Record<State, P> = {
 };
 export const HQ = SITES.planned;
 export const RIVER: P[] = [[150, -60], [100, -35], [60, -10], [20, 5], [-20, 15], [-60, 40], [-100, 70], [-150, 90]];
-export const BRIDGE = { from: [17.8, -3.7] as P, to: [22.2, 13.7] as P };
+export const BRIDGE = { from: [16.6, -8.6] as P, to: [23.4, 18.6] as P };
 export const TRENCHES: P[][] = [[[-125, -20], [-112, -8], [-100, 2], [-95, 12]], [[-90, 6], [-80, 2], [-68, -4]]];
 export const CRATERS = [
   { x: -30, z: -30, r: 4, depth: 2 }, { x: 40, z: -20, r: 5, depth: 2.2 }, { x: 70, z: 40, r: 4, depth: 1.8 }, { x: -60, z: -10, r: 3.5, depth: 1.8 },
@@ -40,22 +40,31 @@ const PAD_H = Object.fromEntries(Object.entries(SITES).map(([s, [x, z]]) => [s, 
 export function groundAt(x: number, z: number): number {
   let h = rough(x, z);
   for (const s of Object.keys(SITES) as State[]) { const w = 1 - smooth((Math.hypot(x - SITES[s][0], z - SITES[s][1]) - 11) / 7); if (w > 0) h = h * (1 - w) + PAD_H[s] * w; }
-  const wr = 1 - smooth((distToLine(x, z, RIVER) - 4) / 10); h = h * (1 - wr) + 0.2 * wr;
+  const wr = 1 - smooth((distToLine(x, z, RIVER) - 4) / 16); h = h * (1 - wr) + 0.2 * wr;
   for (const t of TRENCHES) h -= 1.8 * (1 - smooth((distToLine(x, z, t) - 0.6) / 1.4));
   for (const c of CRATERS) h -= c.depth * (1 - smooth(Math.hypot(x - c.x, z - c.z) / c.r));
   return h;
 }
 
 const onBridge = (x: number, z: number) => segDist(x, z, BRIDGE.from, BRIDGE.to) < 2.5;
-const DECK = 3.4;
+const dir = ((): P => { const dx = BRIDGE.to[0] - BRIDGE.from[0], dz = BRIDGE.to[1] - BRIDGE.from[1], l = Math.hypot(dx, dz); return [dx / l, dz / l]; })();
+const END_A = groundAt(BRIDGE.from[0] - dir[0] * 2.5, BRIDGE.from[1] - dir[1] * 2.5), END_B = groundAt(BRIDGE.to[0] + dir[0] * 2.5, BRIDGE.to[1] + dir[1] * 2.5);
+export const BRIDGE_LEN = Math.hypot(BRIDGE.to[0] - BRIDGE.from[0], BRIDGE.to[1] - BRIDGE.from[1]);
+/** Deck height along the bridge: a straight line between the two bank heights, never lower than 1.5 above the water. */
+export function deckAt(x: number, z: number): number {
+  const t = Math.max(0, Math.min(1, ((x - BRIDGE.from[0]) * dir[0] + (z - BRIDGE.from[1]) * dir[1]) / BRIDGE_LEN));
+  return Math.max(WATER_LEVEL + 1.5, END_A + (END_B - END_A) * t);
+}
+export const DECK_ENDS = [END_A, END_B] as const;
 /** Height an agent stands at: the ground, or the bridge deck over the river. */
-export const heightAt = (x: number, z: number) => (onBridge(x, z) ? Math.max(groundAt(x, z), DECK) : groundAt(x, z));
+export const heightAt = (x: number, z: number) => (onBridge(x, z) ? Math.max(groundAt(x, z), deckAt(x, z)) : groundAt(x, z));
 export const isWater = (x: number, z: number) => !onBridge(x, z) && groundAt(x, z) < WATER_LEVEL;
 export function slopeAt(x: number, z: number) { const e = 0.5; return Math.hypot((heightAt(x + e, z) - heightAt(x - e, z)) / (2 * e), (heightAt(x, z + e) - heightAt(x, z - e)) / (2 * e)); }
 
 /** Nearest dry, in-bounds point (spiral search); returns the input when it is already fine. */
 export function nearestDry(x: number, z: number): P {
   const ok = (a: number, b: number) => a >= MAP.minX && a <= MAP.maxX && b >= MAP.minZ && b <= MAP.maxZ && !isWater(a, b);
+  x = Math.max(MAP.minX, Math.min(MAP.maxX, x)); z = Math.max(MAP.minZ, Math.min(MAP.maxZ, z));
   if (ok(x, z)) return [x, z];
   for (let r = 1; r <= 12; r++) for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r; if (ok(px, pz)) return [px, pz]; }
   return [MAP.minX + 5, MAP.minZ + 5];

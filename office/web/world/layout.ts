@@ -9,7 +9,7 @@ export const ENTRANCE: P = [-145, 40];
 export const ROAD_NODES: Record<string, P> = {
   E: ENTRANCE, W1: [-122, 34], N1: [-140, 0], N1b: [-132, -36], hq: [-100, -50], ybuild: [-70, 24],
   N2: [-55, -62], N3: [-30, -70], ridge: [-14, -72], N4: [30, -62], N5: [60, -48], town: [80, -46],
-  M1: [-30, 4], check: [8, -12], b1: [17.8, -3.7], b2: [22.2, 13.7],
+  M1: [-30, 4], check: [8, -12], b1: [16.6, -8.6], b2: [23.4, 18.6],
   S1: [0, 34], camp: [-18, 50], S2: [45, 32], depot: [62, 46], S3: [90, 26], lz: [108, 20],
 };
 export const ROAD_EDGES: [string, string][] = [
