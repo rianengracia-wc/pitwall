@@ -57,3 +57,10 @@ test('nearestDry keeps a dry point, moves a water point to dry ground, and pulls
   assert.ok(o[0] <= MAP.maxX && isWater(...o) === false);
   assert.ok(Math.hypot(o[0] - MAP.maxX, o[1]) <= 12, 'lands near the nearest edge, not a corner');
 });
+
+test('the south edge is sea and the rest of the map is not', () => {
+  assert.equal(isWater(0, 95), true);
+  assert.equal(isWater(60, 99), true);
+  assert.equal(isWater(0, 70), false);
+  assert.equal(isWater(-60, 80), false);
+});

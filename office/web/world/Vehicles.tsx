@@ -8,6 +8,7 @@ import { ROAD_NODES, ZONES } from './layout.ts';
 import { heightAt } from './terrain.ts';
 import { heliBodyGeometry, jeepGeometry, rotorGeometry, tankGeometry, turretGeometry } from './shapes.ts';
 import { LOOP_LEN, heliAt, loopAt } from './vehicles.ts';
+import { Fleet } from './Fleet.tsx';
 
 // Dev aid: ?heli=26 pins the helicopter's clock (26 = landed) so a screenshot can catch it.
 const PIN = new URLSearchParams(location.search).get('heli');
@@ -74,5 +75,5 @@ function Queue() {
 export function Vehicles({ tickets, high }: { tickets: Ticket[]; high: boolean }) {
   if (!high) return null;
   const [cx, cz] = ZONES.fixing;
-  return <><Tank patrol /><Tank at={[cx + 1, cz - 13]} yaw={0.6} turretTurn={0.5} /><Jeep /><Helicopter visible={tickets.some((t) => t.state === 'done')} /><Queue /></>;
+  return <><Tank patrol /><Tank at={[cx + 1, cz - 13]} yaw={0.6} turretTurn={0.5} /><Jeep /><Helicopter visible={tickets.some((t) => t.state === 'done')} /><Queue /><Fleet /></>;
 }

@@ -40,3 +40,17 @@ export const heliBodyGeometry = () => join([at(new BoxGeometry(4.6, 1.4, 1.5), 0
   at(new CylinderGeometry(0.12, 0.12, 0.8, 6), 0, 2.6, 0), at(new BoxGeometry(4, 0.1, 0.1), 0, 0.5, 0.8), at(new BoxGeometry(4, 0.1, 0.1), 0, 0.5, -0.8), at(new BoxGeometry(0.1, 1, 0.1), 1, 1, 0.8), at(new BoxGeometry(0.1, 1, 0.1), -1, 1, -0.8)]);
 /** Two crossed blades, origin at the hub, to be spun about y. */
 export const rotorGeometry = () => join([at(new BoxGeometry(9, 0.05, 0.35), 0, 0, 0), at(new BoxGeometry(0.35, 0.05, 9), 0, 0, 0)]);
+
+// Bow along +x, like the other vehicles; origins on the waterline or the ground.
+export const destroyerGeometry = () => join([at(new BoxGeometry(20, 2.2, 4.6), 0, 1.1, 0), at(new BoxGeometry(5, 2.2, 3), 12, 1.1, 0, 0, Math.PI / 4, 0), at(new BoxGeometry(7, 2.2, 3.6), 0, 3.3, 0), at(new BoxGeometry(3, 2, 2.8), -1, 5.3, 0),
+  at(new CylinderGeometry(0.7, 0.7, 2.4, 10), -4, 5.2, 0), at(new CylinderGeometry(0.06, 0.06, 6, 5), 1.5, 8.5, 0),
+  ...[7, -8].flatMap((x) => [at(new CylinderGeometry(1.1, 1.3, 1, 10), x, 2.7, 0), at(new CylinderGeometry(0.14, 0.14, 4.4, 8), x + 2.6, 2.9, 0, 0, 0, Math.PI / 2)])]);
+export const gunboatGeometry = () => join([at(new BoxGeometry(9, 1.2, 2.6), 0, 0.6, 0), at(new BoxGeometry(2.6, 1.2, 2), 5.6, 0.6, 0, 0, Math.PI / 4, 0), at(new BoxGeometry(3, 1.6, 2), -0.5, 2, 0), at(new CylinderGeometry(0.1, 0.1, 2.6, 6), 3, 1.9, 0, 0, 0, Math.PI / 2), at(new CylinderGeometry(0.05, 0.05, 3, 5), -0.5, 4, 0)]);
+export const jetGeometry = () => join([at(new CylinderGeometry(0.55, 0.3, 9, 10), 0, 0, 0, 0, 0, Math.PI / 2), at(new ConeGeometry(0.55, 2.4, 10), 5.6, 0, 0, 0, 0, -Math.PI / 2), at(new BoxGeometry(3.4, 0.12, 5.6), -0.8, 0, 0, 0, 0, 0), at(new BoxGeometry(1.6, 1.1, 0.12), -4, 0.8, 0.6, 0, 0, 0.1), at(new BoxGeometry(1.6, 1.1, 0.12), -4, 0.8, -0.6, 0, 0, 0.1), at(new BoxGeometry(1.8, 0.1, 2.6), -4, 0, 0)]);
+export const truckGeometry = () => join([at(new BoxGeometry(1.8, 1.7, 2.2), 2.2, 1.6, 0), at(new BoxGeometry(4.2, 0.4, 2.2), -0.6, 0.8, 0), at(new BoxGeometry(4.2, 2.2, 2.3), -0.6, 2.1, 0),
+  ...[2.4, -1.4].flatMap((x) => [1.15, -1.15].map((z) => at(new CylinderGeometry(0.5, 0.5, 0.4, 10), x, 0.5, z, Math.PI / 2)))]);
+export const apcGeometry = () => join([at(new BoxGeometry(5.4, 1.5, 2.6), 0, 1.3, 0), at(new BoxGeometry(2, 0.8, 2.6), 3.2, 1, 0, 0, 0, -0.45), at(new CylinderGeometry(0.7, 0.8, 0.5, 10), 0, 2.3, 0), at(new CylinderGeometry(0.07, 0.07, 2, 6), 1.4, 2.4, 0, 0, 0, Math.PI / 2),
+  ...[2, 0.6, -0.8, -2].flatMap((x) => [1.35, -1.35].map((z) => at(new CylinderGeometry(0.5, 0.5, 0.4, 10), x, 0.5, z, Math.PI / 2)))]);
+/** A dish on a post, origin at the foot; the dish faces +x and is meant to be turned about y. */
+export const radarDishGeometry = () => join([at(new CylinderGeometry(0.2, 0.3, 3.6, 8), 0, 1.8, 0), at(new SphereGeometry(1.8, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2), 0.2, 3.9, 0, 0, 0, -Math.PI / 2, 1, 1, 1.4), at(new CylinderGeometry(0.05, 0.05, 1.4, 5), 1.2, 3.9, 0, 0, 0, Math.PI / 2)]);
+export const aaGunGeometry = () => join([at(new CylinderGeometry(1.2, 1.4, 0.8, 10), 0, 0.4, 0), at(new BoxGeometry(1.6, 1.2, 1.6), 0, 1.4, 0), ...[0.35, -0.35].map((z) => at(new CylinderGeometry(0.09, 0.09, 3.2, 6), 1.5, 2.2, z, 0, 0, Math.PI / 2 - 0.75))]);

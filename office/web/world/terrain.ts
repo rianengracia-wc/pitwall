@@ -2,6 +2,7 @@ import type { State } from '../../tickets.ts';
 
 export const MAP = { minX: -150, maxX: 150, minZ: -100, maxZ: 100 };
 export const WATER_LEVEL = 1.5;
+export const SEA_Z0 = 84;
 type P = [number, number];
 
 // Where each state lives on the map (north is -z). Pads are flattened around each so agents always have level ground.
@@ -43,6 +44,7 @@ export function groundAt(x: number, z: number): number {
   const wr = 1 - smooth((distToLine(x, z, RIVER) - 4) / 16); h = h * (1 - wr) + 0.2 * wr;
   for (const t of TRENCHES) h -= 1.8 * (1 - smooth((distToLine(x, z, t) - 0.6) / 1.4));
   for (const c of CRATERS) h -= c.depth * (1 - smooth(Math.hypot(x - c.x, z - c.z) / c.r));
+  const sea = smooth((z - SEA_Z0) / 10); h = h * (1 - sea) + (WATER_LEVEL - 1) * sea;   // the south edge slopes down into the sea
   return h;
 }
 

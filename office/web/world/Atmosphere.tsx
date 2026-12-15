@@ -7,7 +7,7 @@ import { Fire, Smoke } from './Fire.tsx';
 
 const camp = ZONES.waiting, depot = ZONES.fixing;
 const wrecks = OBSTACLES.filter((o) => o.kind === 'wreck');
-const HORIZON: [number, number][] = [[-140, -96], [128, -98], [-60, 99], [140, 96]];
+const HORIZON: [number, number][] = [[-140, -96], [128, -98], [-146, 10], [146, -20]];   // on land: the south edge is sea now
 
 // Distant flashes: now and then a bright burst on the horizon lights the ground for a moment.
 function Flashes() {
