@@ -74,24 +74,51 @@ function label(text) {
 let scene, camera, controls, figures, pulse = [];
 if (renderer) {
   renderer.setSize(innerWidth, innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); document.body.appendChild(renderer.domElement);
-  scene = new THREE.Scene(); scene.background = new THREE.Color(COLORS.navy); scene.fog = new THREE.Fog(COLORS.navy, 30, 60);
-  camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 100); camera.position.set(2, 20, 24);
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0x0b121a, 0.017);
+  { const c = document.createElement('canvas'); c.width = 8; c.height = 256; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256);
+    gr.addColorStop(0, '#05090e'); gr.addColorStop(0.55, '#10202f'); gr.addColorStop(1, '#2a3b4d'); g.fillStyle = gr; g.fillRect(0, 0, 8, 256); scene.background = new THREE.CanvasTexture(c); }
+  camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 160); camera.position.set(2, 20, 24);
   controls = new OrbitControls(camera, renderer.domElement); controls.target.set(1, 0, 0); controls.maxPolarAngle = Math.PI / 2.2; controls.update();
-  scene.add(new THREE.HemisphereLight(0xECE8E1, 0x0F1923, 1.1)); const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.position.set(8, 20, 10); scene.add(sun);
-  const floor = new THREE.Mesh(new THREE.BoxGeometry(46, 0.4, 24), new THREE.MeshStandardMaterial({ color: 0x16222d })); floor.position.y = -0.2; scene.add(floor);
-  const grid = new THREE.GridHelper(46, 46, 0x2B333A, 0x1c2630); grid.position.y = 0.01; scene.add(grid);
 
-  const box = (w, h, d, color, x, y, z, emissive) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color, emissive: emissive ?? 0x000000 })); m.position.set(x, y, z); scene.add(m); return m; };
+  scene.add(new THREE.HemisphereLight(0x9fb4c8, 0x0b121a, 0.7));
+  const sun = new THREE.DirectionalLight(0xdfe8f2, 1.25); sun.position.set(10, 26, 14); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004;
+  Object.assign(sun.shadow.camera, { left: -34, right: 34, top: 26, bottom: -26, near: 1, far: 80 }); scene.add(sun);
+  for (const [col, x, y, z, k] of [[COLORS.red, 9, 5, -4, 60], [COLORS.teal, 1, 5, 6, 50], [0xFFD34E, 16, 6, 0, 45]]) { const l = new THREE.PointLight(col, k, 22, 1.6); l.position.set(x, y, z); scene.add(l); }
+
+  const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0.1, ...o });
+  const box = (w, h, d, color, x, y, z, emissive, glow = 1) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(color, emissive != null ? { emissive, emissiveIntensity: glow } : {})); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; scene.add(m); return m; };
+
+  const tile = document.createElement('canvas'); tile.width = tile.height = 128;
+  { const g = tile.getContext('2d'); g.fillStyle = '#18232d'; g.fillRect(0, 0, 128, 128); g.strokeStyle = '#223140'; g.lineWidth = 3; g.strokeRect(0, 0, 128, 128); g.fillStyle = 'rgba(255,255,255,.015)'; for (let k = 0; k < 40; k++) g.fillRect(Math.random() * 128, Math.random() * 128, 2, 2); }
+  const ft = new THREE.CanvasTexture(tile); ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(36, 22);
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(72, 0.4, 44), mat(0xffffff, { map: ft, roughness: 0.75 })); floor.position.y = -0.2; floor.receiveShadow = true; scene.add(floor);
+
+  const NEON = { planned: 0x5B8DEF, building: COLORS.teal, fixing: 0xFF9F43, qa: COLORS.red, 'pr-open': COLORS.teal, waiting: 0x8aa0b4, 'needs-you': COLORS.red, done: 0xFFD34E };
   for (const [state, [x, z]] of Object.entries(ZONES)) {
-    const pad = box(6, 0.1, 6.4, state === 'needs-you' ? 0x3a1a20 : COLORS.steel, x, 0.05, z);
-    const l = label(state === 'pr-open' ? 'PR gate' : state === 'qa' ? 'QA range' : state === 'needs-you' ? 'Needs you' : state); l.position.set(x, 0.12, z + 3.5); scene.add(l);
-    pad.userData.zone = state;
+    box(6.2, 0.08, 6.6, state === 'needs-you' ? 0x2a1519 : 0x1d2a35, x, 0.04, z);
+    for (const [w, d, dx, dz] of [[6.2, 0.1, 0, -3.3], [6.2, 0.1, 0, 3.3], [0.1, 6.6, -3.1, 0], [0.1, 6.6, 3.1, 0]]) box(w, 0.06, d, NEON[state], x + dx, 0.1, z + dz, NEON[state], 1.6);
+    const l = label(state === 'pr-open' ? 'PR gate' : state === 'qa' ? 'QA range' : state === 'needs-you' ? 'Needs you' : state); l.position.set(x, 0.14, z + 3.5); scene.add(l);
   }
+
+  const WALL = 0x16212b;                                                            // perimeter walls
+  box(54, 6, 0.6, WALL, 0, 3, -12.6); box(0.6, 6, 13.2, WALL, -26.4, 3, -6); box(0.6, 6, 7.2, WALL, -26.4, 3, 8.4); box(0.6, 6, 26, WALL, 26.4, 3, 0);
+  box(54, 0.9, 0.5, WALL, 0, 0.45, 12.8);                                            // low front wall so the camera sees in
+  box(54, 0.14, 0.7, COLORS.red, 0, 6.05, -12.6, COLORS.red, 1.4); box(54, 0.08, 0.3, COLORS.teal, 0, 0.95, 12.8, COLORS.teal, 1.2);
+  for (let x = -22; x <= 22; x += 4) { box(3, 1.7, 0.1, 0x0f2c3c, x, 3.7, -12.25, x % 8 === 0 ? 0x2a8fbf : 0x0e4561, 1.1); }
+  for (let x = -24; x <= 24; x += 8) box(0.9, 6, 0.9, 0x111b24, x, 3, -12.2);       // wall columns
+  for (const z of [0, 5.8]) box(0.7, 5.6, 0.7, 0x111b24, -26, 2.8, z + 0.2);          // entrance arch: pillars and beam
+  box(0.7, 0.5, 6.7, 0x111b24, -26, 5.6, 3.1); box(0.2, 0.2, 6.7, COLORS.teal, -25.6, 5.35, 3.1, COLORS.teal, 2);
+
+  const rnd = (k) => ((Math.sin(k * 127.1) + 1) * 0.5);                               // skyline behind the back wall
+  for (let k = 0; k < 18; k++) { const h = 9 + rnd(k) * 16, w = 3 + rnd(k + 9) * 3; box(w, h, 3, 0x0c141c, -34 + k * 4.1, h / 2, -17 - rnd(k + 3) * 5);
+    for (let r = 0; r < 4; r++) if (rnd(k * 7 + r) > 0.4) box(0.5, 0.35, 0.05, 0xffd77a, -34 + k * 4.1 + (rnd(k + r) - 0.5) * (w - 1), 2 + rnd(k * 3 + r) * (h - 3), -15.4 - rnd(k + 3) * 5, 0xffd77a, 1.6); }
+
   box(4, 0.5, 1.4, COLORS.ink, -14, 0.4, -6);                                  // briefing table
   for (const dz of [-6, -3.8, -1.6]) box(2.4, 0.4, 0.8, COLORS.ink, -7, 0.3, dz);   // workbench bays
   box(2.4, 0.4, 0.8, COLORS.red, -7, 0.3, 3.2);                                 // repair bay
-  for (const dx of [-2, 0, 2]) { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.1, 6), new THREE.MeshStandardMaterial({ color: COLORS.red })); t.rotation.x = Math.PI / 2; t.position.set(1 + dx, 1, -7); scene.add(t); }
-  box(0.3, 3, 0.3, COLORS.ink, -1, 1.5, 8.5); box(0.3, 3, 0.3, COLORS.ink, 3, 1.5, 8.5); box(4.3, 0.3, 0.3, COLORS.teal, 1, 3, 8.5, 0x0a6b57);   // review gate
+  for (const dx of [-2, 0, 2]) { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.1, 6), mat(COLORS.red, { emissive: COLORS.red, emissiveIntensity: 0.5 })); t.rotation.x = Math.PI / 2; t.position.set(1 + dx, 1, -7); t.castShadow = true; scene.add(t); }
+  box(0.3, 3, 0.3, COLORS.ink, -1, 1.5, 8.5); box(0.3, 3, 0.3, COLORS.ink, 3, 1.5, 8.5); box(4.3, 0.3, 0.3, COLORS.teal, 1, 3, 8.5, COLORS.teal, 1.6);   // review gate
   const beacon = box(0.8, 2.2, 0.8, COLORS.red, 9, 1.1, -7.2, COLORS.red); pulse.push(beacon);                                                      // plant site beacon
   box(2, 1.2, 1.6, COLORS.ink, 16, 0.6, -3.6); box(2, 0.8, 1.6, COLORS.ink, 14, 0.4, -3.6); box(2, 0.5, 1.6, COLORS.ink, 18, 0.25, -3.6);                        // podium
 
@@ -120,7 +147,7 @@ const tint = (project) => PALETTE[Math.max(0, projects.indexOf(project)) % PALET
 
 function person(ticket) {
   const mat = (color, emissive = 0x000000) => new THREE.MeshStandardMaterial({ color, emissive });
-  const part = (w, h, d, color, x, y, z, emissive) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(color, emissive)); m.position.set(x, y, z); return m; };
+  const part = (w, h, d, color, x, y, z, emissive) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(color, emissive)); m.position.set(x, y, z); m.castShadow = true; return m; };
   const g = new THREE.Group(), legs = [], arms = [];
   for (const x of [-0.22, 0.22]) { const l = part(0.3, 1.0, 0.34, 0x1b2630, x, 0, 0); l.geometry.translate(0, -0.5, 0); l.position.y = 1.0; g.add(l); legs.push(l); }
   const torso = part(0.95, 1.1, 0.5, 0x55606a, 0, 1.55, 0), pads = part(1.2, 0.25, 0.6, COLORS.red, 0, 2.1, 0);
