@@ -27,3 +27,10 @@ export function shakeAmount(distance: number, age: number): number {
   if (distance >= 80 || age >= 0.8) return 0;
   return (1 - distance / 80) * (1 - age / 0.8);
 }
+
+/** The ground point the camera is looking at (where its view ray meets y = 0), or the point straight below it when it looks level or up. Sound and shake measure from here, so a high overview still hears what it is looking at. */
+export function groundFocus(pos: [number, number, number], dir: [number, number, number]): [number, number] {
+  if (dir[1] >= -1e-6) return [pos[0], pos[2]];
+  const t = -pos[1] / dir[1];
+  return [pos[0] + dir[0] * t, pos[2] + dir[2] * t];
+}

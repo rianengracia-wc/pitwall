@@ -13,7 +13,7 @@ const now = () => performance.now() / 1000;
 
 function Blast({ b }: { b: Live }) {
   const soft = useSoft(), size = SIZE[b.kind] ?? 1, y = heightAt(b.x, b.z);
-  const fire = useRef<(Sprite | null)[]>([]), ring = useRef<Mesh>(null), debris = useRef<InstancedMesh>(null), smoke = useRef<(Sprite | null)[]>([]), lamp = useRef<PointLight>(null), scorch = useRef<MeshBasicMaterial>(null);
+  const fire = useRef<(Sprite | null)[]>([]), ring = useRef<Mesh>(null), debris = useRef<InstancedMesh>(null), smoke = useRef<(Sprite | null)[]>([]), scorch = useRef<MeshBasicMaterial>(null);
   const seeds = useMemo(() => Array.from({ length: DEBRIS }, (_, i) => ({ vx: (rnd(i, 1) - 0.5) * 18 * size, vy: 8 + rnd(i, 2) * 14 * size, vz: (rnd(i, 3) - 0.5) * 18 * size, s: 0.15 + rnd(i, 4) * 0.3 })), [size]);
   useFrame(() => {
     const t = now() - b.t0;
@@ -25,7 +25,6 @@ function Blast({ b }: { b: Live }) {
       debris.current.instanceMatrix.needsUpdate = true;
     }
     smoke.current.forEach((s, i) => { if (!s) return; const a = t - i * 0.25; s.visible = a > 0 && a < 9; if (a > 0) { s.position.set(Math.sin(i * 2) * 2 + a * 0.9, 2 + a * 1.4, Math.cos(i * 3) * 2); s.scale.setScalar(size * (7 + a * 1.8)); (s.material as SpriteMaterial).opacity = 0.8 * Math.max(0, 1 - a / 9); } });
-    if (lamp.current) lamp.current.intensity = 1600 * size * Math.max(0, 1 - t / 0.4);
     if (scorch.current) scorch.current.opacity = 0.8 * (1 - Math.max(0, t - 6) / 4);
   });
   return (
@@ -34,7 +33,6 @@ function Blast({ b }: { b: Live }) {
       <mesh ref={ring} rotation-x={-Math.PI / 2} position-y={0.3}><ringGeometry args={[0.8, 1, 40]} /><meshBasicMaterial color="#ffe0b0" transparent depthWrite={false} toneMapped={false} /></mesh>
       <instancedMesh ref={debris} args={[undefined, undefined, DEBRIS]}><boxGeometry args={[1, 1, 1]} /><meshStandardMaterial color="#3a3028" roughness={1} /></instancedMesh>
       {Array.from({ length: 8 }, (_, i) => <sprite key={i} ref={(s) => { smoke.current[i] = s; }} visible={false}><spriteMaterial map={soft} color="#5a4f44" transparent depthWrite={false} /></sprite>)}
-      <pointLight ref={lamp} color="#ffb060" distance={160} decay={1.4} position={[0, 6, 0]} intensity={0} />
       <mesh rotation-x={-Math.PI / 2} position-y={0.15}><circleGeometry args={[3.5 * size, 24]} /><meshBasicMaterial ref={scorch} color="#0e0b09" transparent opacity={0.8} depthWrite={false} polygonOffset polygonOffsetFactor={-3} /></mesh>
     </group>
   );
@@ -51,5 +49,14 @@ export function Explosions() {
     return () => clearInterval(id);
   }, []);
   useEffect(() => { const id = setInterval(() => setLive((l) => (l.some((b) => now() - b.t0 > LIFE) ? l.filter((b) => now() - b.t0 <= LIFE) : l)), 1000); return () => clearInterval(id); }, []);
-  return <>{live.map((b) => <Blast key={b.id} b={b} />)}</>;
+  // Four lights that always exist (a light added or removed makes three.js recompile every lit material), set from the live blasts.
+  const lamps = useRef<(PointLight | null)[]>([]);
+  useFrame(() => lamps.current.forEach((l, i) => {
+    if (!l) return;
+    const b = live[i];
+    if (!b) { l.intensity = 0; return; }
+    const t = now() - b.t0, size = SIZE[b.kind] ?? 1;
+    l.position.set(b.x, heightAt(b.x, b.z) + 6, b.z); l.intensity = 1600 * size * Math.max(0, 1 - t / 0.4);
+  }));
+  return <>{Array.from({ length: MAX_LIVE }, (_, i) => <pointLight key={i} ref={(l) => { lamps.current[i] = l; }} color="#ffb060" distance={160} decay={1.4} intensity={0} />)}{live.map((b) => <Blast key={b.id} b={b} />)}</>;
 }

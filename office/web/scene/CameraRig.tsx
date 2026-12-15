@@ -2,7 +2,7 @@ import { useEffect, useRef, type ElementRef, type RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { OrbitControls } from '@react-three/drei';
 import { Vector3 } from 'three';
-import { shakeAmount } from '../world/blasts.ts';
+import { groundFocus, shakeAmount } from '../world/blasts.ts';
 import { on } from '../world/events.ts';
 import { groundAt, MAP } from '../world/terrain.ts';
 
@@ -11,10 +11,10 @@ export const HOME: Goal = { pos: new Vector3(0, 150, 170), target: new Vector3(0
 export const goalAt = (x: number, z: number): Goal => { const h = groundAt(x, z); return { pos: new Vector3(x, h + 16, z + 26), target: new Vector3(x, h + 1.5, z) }; };
 
 const KEYS = new Set(['w', 'a', 's', 'd', 'arrowup', 'arrowleft', 'arrowdown', 'arrowright']);
-const fwd = new Vector3(), right = new Vector3(), move = new Vector3(), shake = new Vector3(), SHAKE_UNITS = 1.4;
+const fwd = new Vector3(), right = new Vector3(), move = new Vector3(), shake = new Vector3(), look = new Vector3(), SHAKE_UNITS = 1.4;
 
 // Eases the camera toward a goal until the user drags or pans, adds WASD and arrow panning, and keeps the camera off the ground.
-export function CameraRig({ ctl, goal, live }: { ctl: RefObject<ElementRef<typeof OrbitControls> | null>; goal: Goal | null; live: RefObject<boolean> }) {
+export function CameraRig({ ctl, goal, live, shakes = true }: { ctl: RefObject<ElementRef<typeof OrbitControls> | null>; goal: Goal | null; live: RefObject<boolean>; shakes?: boolean }) {
   const held = useRef(new Set<string>()), blasts = useRef<{ x: number; z: number; t0: number }[]>([]);
   useEffect(() => on((e) => { if (e.kind !== 'shot') blasts.current = [...blasts.current.filter((b) => performance.now() - b.t0 < 800), { x: e.x, z: e.z, t0: performance.now() }]; }), []);
   useEffect(() => {
@@ -40,7 +40,7 @@ export function CameraRig({ ctl, goal, live }: { ctl: RefObject<ElementRef<typeo
     camera.position.sub(shake);                      // take last frame's shake off before orbiting
     c.update();
     let amt = 0; const t = performance.now();
-    for (const b of blasts.current) amt = Math.max(amt, shakeAmount(Math.hypot(camera.position.x - b.x, camera.position.y, camera.position.z - b.z), (t - b.t0) / 1000));
+    if (shakes) { camera.getWorldDirection(look); const [fx, fz] = groundFocus([camera.position.x, camera.position.y, camera.position.z], [look.x, look.y, look.z]); for (const b of blasts.current) amt = Math.max(amt, shakeAmount(Math.hypot(fx - b.x, fz - b.z), (t - b.t0) / 1000)); }   // measured from where the camera looks; none in low quality
     shake.set((Math.random() - 0.5) * amt * SHAKE_UNITS, (Math.random() - 0.5) * amt * SHAKE_UNITS, (Math.random() - 0.5) * amt * SHAKE_UNITS);
     camera.position.add(shake);
   });

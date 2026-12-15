@@ -56,12 +56,15 @@ function Hostile({ e, dyingAt, effects }: { e: Enemy; dyingAt: number | null; ef
 
 /** Enemies appear in place with a dust puff and go down in place when they leave the list, then are removed. */
 export function Enemies({ enemies, effects }: { enemies: Enemy[]; effects: boolean }) {
-  const seen = useRef(new Set<string>());
-  useEffect(() => {   // one incoming shell the first time each raider appears, never again for the same one
-    const timers: ReturnType<typeof setTimeout>[] = [];
-    for (const e of enemies) if (!seen.current.has(e.id)) { seen.current.add(e.id); const [x, z] = impactSpot(e.id, [e.aimX, e.aimZ]); timers.push(setTimeout(() => emit({ kind: 'shell', x, z }), 900)); }
-    return () => timers.forEach(clearTimeout);
+  const seen = useRef(new Set<string>()), timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  useEffect(() => {   // one incoming shell the first time each raider appears; the timer survives a poll that rebuilds the list
+    for (const e of enemies) {
+      if (seen.current.has(e.id) || timers.current.has(e.id)) continue;
+      const [x, z] = impactSpot(e.id, [e.aimX, e.aimZ]);
+      timers.current.set(e.id, setTimeout(() => { seen.current.add(e.id); timers.current.delete(e.id); emit({ kind: 'shell', x, z }); }, 900));
+    }
   }, [enemies]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
   const [live, setLive] = useState<Map<string, { e: Enemy; dyingAt: number | null }>>(new Map());
   useEffect(() => {
     setLive((prev) => {

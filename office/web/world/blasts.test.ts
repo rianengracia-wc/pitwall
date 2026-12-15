@@ -31,3 +31,14 @@ test('events reach listeners until they unsubscribe', () => {
   off(); emit({ kind: 'tank', x: 5, z: 6 });
   assert.deepEqual(seen, ['shell', 'victory']);
 });
+
+import { groundFocus } from './blasts.ts';
+
+test('groundFocus is where the camera looks at the ground, or straight below when it looks level or up', () => {
+  const [x, z] = groundFocus([0, 150, 170], [0, -150, -170]);
+  assert.ok(Math.abs(x) < 1e-6 && Math.abs(z) < 1e-6);
+  const [a, b] = groundFocus([10, 20, 30], [1, 0, 0]);
+  assert.deepEqual([a, b], [10, 30]);
+  const [c, d] = groundFocus([10, 20, 30], [0, 1, 0]);
+  assert.deepEqual([c, d], [10, 30]);
+});

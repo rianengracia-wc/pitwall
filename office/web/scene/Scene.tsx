@@ -61,7 +61,7 @@ export function Scene({ pool, projects, onPick, focus, fly, resets, high, labels
       {high && !HIDE.has('fire') && <><Firefight tickets={pool} enemies={enemies} /><Artillery /><Explosions /></>}
       <Sound />
       <OrbitControls ref={ctl} target={start.target.toArray()} minDistance={4} maxDistance={260} maxPolarAngle={Math.PI / 2.05} onStart={() => { live.current = false; }} />
-      <CameraRig ctl={ctl} goal={goal} live={live} />
+      <CameraRig ctl={ctl} goal={goal} live={live} shakes={high} />
       {high && <EffectComposer multisampling={0}><Bloom luminanceThreshold={0.9} intensity={0.8} mipmapBlur /><Vignette offset={0.25} darkness={0.7} /></EffectComposer>}
     </Canvas>
   );
