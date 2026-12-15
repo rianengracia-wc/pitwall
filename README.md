@@ -26,3 +26,4 @@ For local development: `/plugin marketplace add <path to this folder>`.
 
 - Only generic things live here. Project scripts, device handling and `AGENTS.md` stay in the project.
 - Projects pin a git tag. Bump `version` in both manifests when you release.
+- PRs target `develop`; `main` is for releases.
