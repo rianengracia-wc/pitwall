@@ -25,11 +25,35 @@ This playbook speaks in verbs. The adapters named in the project's manifest impl
 4. **Plan gate.** Write a short spec and task list (use `pitwall:handoff-template`). Show it to the user and wait for approval. Do not start workers before approval.
 5. **Delegate.** One worker per ticket in a new child worktree, capped at the manifest's `concurrency`. Put the whole spec in the task: the target, the change, what the worker may edit, and the evidence that proves it done. Tell the worker the `setup` and `test` commands from the manifest.
 6. **PR.** The worker opens the PR with `open_pr`. The standing monitor from step 1 watches every PR in the repo, so you do not arm one per PR. Its prompt: "Identify the pull request the event is about; ignore a ci_failed on a commit that is not on an open PR. ci_failed: read the PR fresh. A worker only owns a PR while it is alive, so check first (`orca orchestration worker-list`). If it is alive, send the failure with orchestration send and say what you sent. If it has finished or the send is refused, start a fix worker without asking again, limited to the approved spec's scope, and count a fix round only when a worker actually starts. Ask the owner only when the cap is reached or the fix goes beyond the spec. If nobody can take it, tell the owner what failed: end the run with a one-line message naming the PR, the failing check and that nobody owns it, and set the item to `waiting` (`orca bot item set <n> --status waiting`) so it shows as needing the owner. Count fix rounds on the item and stop at the manifest's max_fix_rounds and ask the owner. review or review_comment: send it to the worker or tell the owner. pr_merged or pr_closed: comment on the item and close it out. Never edit code, push, approve or merge."
+   The Ticket graph below is the authority: if this prompt and the table disagree, the table wins.
    Each wake: find the PR's item with `orca bot item list --all` (the default list hides Done items); only if it has none, `orca bot item add` one. Comment the PR and fix round on it so a lapse is visible.
    Use `watch_pr` only for a one-off wait with a deadline, for example `orca automations watch-pr <owner/repo>#<n> --bot <your name> --for 2h --prompt "..."`. It is one-shot: it fires on the first event or the deadline and is then deleted, so re-arm it if you still need it. It has no `--item` flag: link it with `orca bot item link <n> automation:<id>`.
    If `orca automations list` ever shows no monitor, recreate it and tell the user it had lapsed.
 7. **Report up.** Tell the user the outcome per ticket: PR link, checks, open blockers. Merging is the user's; never merge.
 8. **Close.** `transition_ticket`, `comment_ticket` with the PR link, then let finished workers close.
+
+## Ticket graph
+
+Each ticket is in one state. Record it on the ticket's item as a comment `state: <name>` on every change, so a stall is visible. Each event moves it by one row; a row not listed here goes to the owner.
+
+| State | Event | Guard | Action | Next |
+|---|---|---|---|---|
+| planned | owner approves the plan | a slot under `concurrency` | start the worker | building |
+| building | worker reports PR open | manifest has no `qa` block, or the ticket has no UI change | comment the PR | pr-open |
+| building | worker reports PR open, CI green | `qa` block set and the ticket touches UI | start a QA worker (`pitwall:qa-<kind>`), under `qa.device_slots` | qa |
+| building | worker ends with no PR | none | tell the owner, set the item `waiting` | waiting |
+| pr-open | ci_failed | fix rounds < `max_fix_rounds` | send the failure to the live worker, or start a fix worker; count a round | fixing |
+| pr-open | ci_failed | rounds = `max_fix_rounds` | tell the owner what failed | waiting |
+| pr-open | review, review_comment | clearly small | send it to the worker | fixing |
+| pr-open | review, review_comment | not clearly small | tell the owner | waiting |
+| fixing | worker reports the fix pushed | none | none | pr-open |
+| qa | QA report passed | none | comment the evidence on the item | pr-open |
+| qa | QA report failed | none | tell the owner with the evidence; QA never fails a PR by itself | waiting |
+| any | pr_merged | none | `transition_ticket`, `comment_ticket` with the PR link | done |
+| any | pr_closed unmerged | none | comment; ask the owner to reopen or drop | waiting |
+| waiting | owner answers | none | do what they said, then return to the state it came from | that state |
+
+Not handled yet: merge conflicts and a worker that dies mid-fix. They go to the owner.
 
 ## Escalate to the user only when
 
