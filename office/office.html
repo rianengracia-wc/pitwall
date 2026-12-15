@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pitwall office</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --navy:#0F1923; --card:#1F2326; --ink:#ECE8E1; --red:#FF4655; --teal:#17E0B5; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--navy); color: var(--ink); font-family: 'Barlow Condensed', sans-serif; text-transform: uppercase; }
+  canvas { display: block; }
+  #hud { position: fixed; top: 0; left: 0; right: 0; display: flex; gap: 2px; padding: 10px 14px; pointer-events: none; }
+  .stat { background: var(--card); padding: 6px 16px 6px 12px; border-left: 3px solid var(--red); clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+  .stat b { font-size: 26px; margin-right: 8px; } .stat span { font-size: 13px; letter-spacing: .12em; opacity: .75; }
+  .stat.hot { border-left-color: var(--teal); }
+  #banner { position: fixed; top: 64px; left: 14px; background: var(--red); color: #fff; padding: 6px 14px; clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); display: none; letter-spacing: .08em; }
+  #card { position: fixed; right: 18px; bottom: 18px; width: 300px; background: var(--card); padding: 14px 16px; border-left: 4px solid var(--red); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%); display: none; }
+  #card h2 { margin: 0 0 6px; font-size: 22px; } #card p { margin: 2px 0; font-size: 15px; letter-spacing: .06em; opacity: .85; }
+  #card a { color: var(--teal); }
+  #list { display: none; padding: 80px 20px; } #list li { margin: 6px 0; font-size: 18px; }
+</style>
+</head>
+<body>
+<div id="hud"></div>
+<div id="banner"></div>
+<div id="card"></div>
+<ul id="list"></ul>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const COLORS = { navy: 0x0F1923, ink: 0xECE8E1, red: 0xFF4655, teal: 0x17E0B5, steel: 0x2B333A };
+const ORDER = ['planned', 'building', 'fixing', 'qa', 'pr-open', 'waiting', 'needs-you', 'done'];
+const ZONES = { planned: [-14, -4], building: [-7, -4], fixing: [-7, 5], qa: [1, -4], 'pr-open': [1, 5], waiting: [9, 5], 'needs-you': [9, -4], done: [16, 0] };
+const DONE_CAP = 8;
+
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { renderer = null; }
+
+const hud = document.getElementById('hud'), banner = document.getElementById('banner'), card = document.getElementById('card'), list = document.getElementById('list');
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function label(text) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 96;
+  const g = c.getContext('2d'); g.fillStyle = '#ECE8E1'; g.font = '700 64px "Barlow Condensed", sans-serif'; g.textAlign = 'center'; g.fillText(text.toUpperCase(), 256, 68);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(5, 0.94), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true }));
+  m.rotation.x = -Math.PI / 2.6; return m;
+}
+
+let scene, camera, controls, figures, pulse = [];
+if (renderer) {
+  renderer.setSize(innerWidth, innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); document.body.appendChild(renderer.domElement);
+  scene = new THREE.Scene(); scene.background = new THREE.Color(COLORS.navy); scene.fog = new THREE.Fog(COLORS.navy, 30, 60);
+  camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 100); camera.position.set(2, 20, 24);
+  controls = new OrbitControls(camera, renderer.domElement); controls.target.set(1, 0, 0); controls.maxPolarAngle = Math.PI / 2.2; controls.update();
+  scene.add(new THREE.HemisphereLight(0xECE8E1, 0x0F1923, 1.1)); const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.position.set(8, 20, 10); scene.add(sun);
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(46, 0.4, 24), new THREE.MeshStandardMaterial({ color: 0x16222d })); floor.position.y = -0.2; scene.add(floor);
+  const grid = new THREE.GridHelper(46, 46, 0x2B333A, 0x1c2630); grid.position.y = 0.01; scene.add(grid);
+
+  const box = (w, h, d, color, x, y, z, emissive) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color, emissive: emissive ?? 0x000000 })); m.position.set(x, y, z); scene.add(m); return m; };
+  for (const [state, [x, z]] of Object.entries(ZONES)) {
+    const pad = box(6, 0.1, 6.4, state === 'needs-you' ? 0x3a1a20 : COLORS.steel, x, 0.05, z);
+    const l = label(state === 'pr-open' ? 'PR gate' : state === 'qa' ? 'QA range' : state === 'needs-you' ? 'Needs you' : state); l.position.set(x, 0.12, z + 3.5); scene.add(l);
+    pad.userData.zone = state;
+  }
+  box(4, 0.5, 1.4, COLORS.ink, -14, 0.4, -6);                                  // briefing table
+  for (const dz of [-6, -3.8, -1.6]) box(2.4, 0.4, 0.8, COLORS.ink, -7, 0.3, dz);   // workbench bays
+  box(2.4, 0.4, 0.8, COLORS.red, -7, 0.3, 3.2);                                 // repair bay
+  for (const dx of [-2, 0, 2]) { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.1, 6), new THREE.MeshStandardMaterial({ color: COLORS.red })); t.rotation.x = Math.PI / 2; t.position.set(1 + dx, 1, -7); scene.add(t); }
+  box(0.3, 3, 0.3, COLORS.ink, -1, 1.5, 8.5); box(0.3, 3, 0.3, COLORS.ink, 3, 1.5, 8.5); box(4.3, 0.3, 0.3, COLORS.teal, 1, 3, 8.5, 0x0a6b57);   // review gate
+  const beacon = box(0.8, 2.2, 0.8, COLORS.red, 9, 1.1, -7.2, COLORS.red); pulse.push(beacon);                                                      // plant site beacon
+  box(2, 1.2, 1.6, COLORS.ink, 16, 0.6, -3.6); box(2, 0.8, 1.6, COLORS.ink, 14, 0.4, -3.6); box(2, 0.5, 1.6, COLORS.ink, 18, 0.25, -3.6);                        // podium
+
+  addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+  const ray = new THREE.Raycaster();
+  renderer.domElement.addEventListener('click', (e) => {
+    ray.setFromCamera(new THREE.Vector2((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), camera);
+    const hit = ray.intersectObjects(figures?.children ?? [], true)[0];
+    let o = hit?.object; while (o && !o.userData.ticket) o = o.parent;
+    showCard(o?.userData.ticket);
+  });
+  (function loop(t) {
+    requestAnimationFrame(loop);
+    for (const f of figures?.children ?? []) if (f.userData.alive) f.position.y = Math.sin(t / 250 + f.id) * 0.12;
+    for (const b of pulse) b.material.emissiveIntensity = 0.6 + 0.4 * Math.sin(t / 300);
+    controls.update(); renderer.render(scene, camera);
+  })(0);
+}
+
+function figure(ticket) {
+  const g = new THREE.Group(), color = ticket.workerAlive ? COLORS.teal : 0x55606a;
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.35, 0.7, 4, 8), new THREE.MeshStandardMaterial({ color })); body.position.y = 0.85;
+  const head = new THREE.Mesh(new THREE.OctahedronGeometry(0.32), new THREE.MeshStandardMaterial({ color: COLORS.ink })); head.position.y = 1.7;
+  g.add(body, head); g.userData = { ticket, alive: ticket.workerAlive }; return g;
+}
+
+function showCard(t) {
+  if (!t) { card.style.display = 'none'; return; }
+  card.innerHTML = `<h2>${esc(t.title)}</h2><p>State: ${esc(t.state)}</p><p>Worker: ${t.workerAlive ? 'alive' : 'none'}</p>` +
+    (t.fixRound ? `<p>Fix round: ${t.fixRound}</p>` : '') + (t.prUrl ? `<p><a href="${esc(t.prUrl)}" target="_blank" rel="noopener">PR</a></p>` : '');
+  card.style.display = 'block';
+}
+
+function draw(tickets) {
+  const shown = []; let done = 0;
+  for (const t of tickets) { if (t.state === 'done' && ++done > DONE_CAP) continue; shown.push(t); }
+  hud.innerHTML = ORDER.map((s) => { const n = tickets.filter((t) => t.state === s).length; return `<div class="stat${n && s !== 'done' && s !== 'planned' ? ' hot' : ''}"><b>${n}</b><span>${s.replace('-', ' ')}</span></div>`; }).join('');
+  list.innerHTML = shown.map((t) => `<li>[${esc(t.state)}] ${esc(t.title)}${t.workerAlive ? ' (worker alive)' : ''}</li>`).join('');
+  if (!renderer) { list.style.display = 'block'; return; }
+  if (figures) scene.remove(figures);
+  figures = new THREE.Group(); scene.add(figures);
+  const slot = {};
+  for (const t of shown) {
+    const i = slot[t.state] = (slot[t.state] ?? -1) + 1, [x, z] = ZONES[t.state] ?? ZONES.building;
+    const f = figure(t); f.position.set(x - 2 + (i % 4) * 1.4, 0, z - 1.4 + Math.floor(i / 4) * 1.6); figures.add(f);
+  }
+}
+
+async function poll() {
+  try {
+    const r = await fetch('/data'), body = await r.json();
+    if (!r.ok) throw new Error(body.error ?? r.status);
+    banner.style.display = 'none'; draw(body.tickets);
+  } catch (e) { banner.textContent = `Orca unreachable: ${e.message}`; banner.style.display = 'block'; }
+}
+poll(); setInterval(poll, 5000);
+</script>
+</body>
+</html>
