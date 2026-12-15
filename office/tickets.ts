@@ -1,7 +1,7 @@
 export type State = 'planned' | 'building' | 'fixing' | 'qa' | 'pr-open' | 'waiting' | 'needs-you' | 'done';
-export type Ticket = { id: string; title: string; state: State; prUrl?: string; workerAlive: boolean; fixRound?: number };
+export type Ticket = { id: string; project: string; title: string; state: State; prUrl?: string; workerAlive: boolean; fixRound?: number };
 
-type Item = { uid: string; title: string; status: string; description?: string | null; links?: { kind: string; ref: string }[] };
+type Item = { uid: string; owner?: { name?: string }; title: string; status: string; description?: string | null; links?: { kind: string; ref: string }[] };
 type Worker = { dispatchId: string; liveness: string };
 
 const STATES = new Set<string>(['planned', 'building', 'fixing', 'qa', 'pr-open', 'waiting', 'needs-you', 'done']);
@@ -19,6 +19,7 @@ export function toTickets(items: unknown[], workers: unknown[]): Ticket[] {
     const round = i.description?.match(/fix round (\d+)/i)?.[1];
     return {
       id: i.uid,
+      project: i.owner?.name?.replace(/ bot$/i, '') || 'unknown',
       title: prefixed ? i.title.slice(m![0].length) : i.title,
       state: prefixed ?? FROM_STATUS[i.status] ?? 'building',
       prUrl: pr && (/^https?:\/\//.test(pr) ? pr : /^[\w.-]+\/[\w.-]+#\d+$/.test(pr) ? pr.replace('#', '/pull/').replace(/^/, 'https://github.com/') : undefined),

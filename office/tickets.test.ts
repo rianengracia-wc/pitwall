@@ -49,3 +49,9 @@ test('a pr link that is not http(s) or owner/repo#n gives no prUrl', () => {
   const links = [{ kind: 'pr', ref: 'javascript:alert(1)' }];
   assert.equal(toTickets([item({ links })], [])[0].prUrl, undefined);
 });
+
+test('project is the owning bot name without a trailing " bot"; missing owner gives "unknown"', () => {
+  assert.equal(toTickets([item({ owner: { name: 'pitwall-sandbox-2 bot' } })], [])[0].project, 'pitwall-sandbox-2');
+  assert.equal(toTickets([item({ owner: { name: 'Pitwall Bot' } })], [])[0].project, 'Pitwall');
+  assert.equal(toTickets([item({})], [])[0].project, 'unknown');
+});

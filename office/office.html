@@ -15,7 +15,10 @@
   .stat { background: var(--card); padding: 6px 16px 6px 12px; border-left: 3px solid var(--red); clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
   .stat b { font-size: 26px; margin-right: 8px; } .stat span { font-size: 13px; letter-spacing: .12em; opacity: .75; }
   .stat.hot { border-left-color: var(--teal); }
-  #banner { position: fixed; top: 64px; left: 14px; background: var(--red); color: #fff; padding: 6px 14px; clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); display: none; letter-spacing: .08em; }
+  #filters { position: fixed; top: 62px; left: 14px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { background: var(--card); color: var(--ink); border: 0; border-left: 3px solid var(--sw, var(--red)); padding: 4px 14px 4px 10px; font: 500 15px 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .1em; cursor: pointer; clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%); opacity: .6; }
+  .chip.on { opacity: 1; background: #2c333a; }
+  #banner { position: fixed; top: 100px; left: 14px; background: var(--red); color: #fff; padding: 6px 14px; clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); display: none; letter-spacing: .08em; }
   #card { position: fixed; right: 18px; bottom: 18px; width: 300px; background: var(--card); padding: 14px 16px; border-left: 4px solid var(--red); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%); display: none; }
   #card h2 { margin: 0 0 6px; font-size: 22px; } #card p { margin: 2px 0; font-size: 15px; letter-spacing: .06em; opacity: .85; }
   #card a { color: var(--teal); }
@@ -24,6 +27,7 @@
 </head>
 <body>
 <div id="hud"></div>
+<div id="filters"></div>
 <div id="banner"></div>
 <div id="card"></div>
 <ul id="list"></ul>
@@ -82,12 +86,6 @@ if (renderer) {
     let o = hit?.object; while (o && !o.userData.ticket) o = o.parent;
     showCard(o?.userData.ticket);
   });
-  (function loop(t) {
-    requestAnimationFrame(loop);
-    for (const f of figures?.children ?? []) if (f.userData.alive) { const w = Math.sin(t / 220 + f.id); f.position.y = Math.abs(w) * 0.08; f.userData.arms[0].rotation.x = w * 0.7; f.userData.arms[1].rotation.x = -w * 0.7; f.userData.legs[0].rotation.x = -w * 0.35; f.userData.legs[1].rotation.x = w * 0.35; }
-    for (const b of pulse) b.material.emissiveIntensity = 0.6 + 0.4 * Math.sin(t / 300);
-    controls.update(); renderer.render(scene, camera);
-  })(0);
 }
 
 function tag(text) {
@@ -95,48 +93,117 @@ function tag(text) {
   const g = c.getContext('2d'); g.fillStyle = 'rgba(15,25,35,.85)'; g.fillRect(0, 0, 384, 72); g.fillStyle = '#FF4655'; g.fillRect(0, 0, 8, 72);
   g.fillStyle = '#ECE8E1'; g.font = '700 40px "Barlow Condensed", sans-serif'; g.fillText(text.toUpperCase().slice(0, 20), 22, 50);
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthTest: false }));
-  sp.scale.set(2.1, 0.4, 1); sp.position.y = 3.25; return sp;
+  sp.scale.set(2.1, 0.4, 1); sp.position.y = 3.25; sp.name = 'tag'; return sp;
 }
 
-function figure(ticket) {
-  const alive = ticket.workerAlive, suit = alive ? COLORS.teal : 0x55606a;
+const PALETTE = [0xFF4655, 0x17E0B5, 0xFFD34E, 0x5B8DEF, 0xC77DFF, 0xFF9F43];
+const hex = (n) => '#' + n.toString(16).padStart(6, '0');
+let projects = [], selected = 'all';
+const tint = (project) => PALETTE[Math.max(0, projects.indexOf(project)) % PALETTE.length];
+
+function person(ticket) {
   const mat = (color, emissive = 0x000000) => new THREE.MeshStandardMaterial({ color, emissive });
   const part = (w, h, d, color, x, y, z, emissive) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(color, emissive)); m.position.set(x, y, z); return m; };
   const g = new THREE.Group(), legs = [], arms = [];
-  for (const x of [-0.22, 0.22]) { const l = part(0.3, 1.0, 0.34, 0x1b2630, x, 0.5, 0); g.add(l); legs.push(l); }
-  g.add(part(0.95, 1.1, 0.5, suit, 0, 1.55, 0));                       // torso
-  g.add(part(1.2, 0.25, 0.6, COLORS.red, 0, 2.1, 0));                  // shoulder pads
-  for (const x of [-0.68, 0.68]) { const a = part(0.26, 0.95, 0.3, suit, x, 1.5, 0); a.geometry.translate(0, -0.35, 0); a.position.y = 2.0; g.add(a); arms.push(a); }
-  g.add(part(0.55, 0.55, 0.55, COLORS.ink, 0, 2.5, 0));                // head
-  g.add(part(0.46, 0.14, 0.06, COLORS.red, 0, 2.52, 0.29, COLORS.red)); // visor
-  g.add(tag(ticket.title));
+  for (const x of [-0.22, 0.22]) { const l = part(0.3, 1.0, 0.34, 0x1b2630, x, 0, 0); l.geometry.translate(0, -0.5, 0); l.position.y = 1.0; g.add(l); legs.push(l); }
+  const torso = part(0.95, 1.1, 0.5, 0x55606a, 0, 1.55, 0), pads = part(1.2, 0.25, 0.6, COLORS.red, 0, 2.1, 0);
+  g.add(torso, pads);
+  for (const x of [-0.68, 0.68]) { const a = part(0.26, 0.95, 0.3, 0x55606a, x, 0, 0); a.geometry.translate(0, -0.35, 0); a.position.y = 2.0; g.add(a); arms.push(a); }
+  g.add(part(0.55, 0.55, 0.55, COLORS.ink, 0, 2.5, 0), part(0.46, 0.14, 0.06, COLORS.red, 0, 2.52, 0.29, COLORS.red));
   g.scale.setScalar(1.15);
-  g.userData = { ticket, alive, legs, arms }; return g;
+  g.userData = { ticket, legs, arms, torso, pads, titleShown: null };
+  return g;
+}
+
+const actors = new Map(), SPAWN = [-22, 0, 3], SPEED = 4.5;
+
+function dress(a) {
+  const t = a.group.userData.ticket, d = a.group.userData;
+  const suit = t.workerAlive ? COLORS.teal : 0x55606a;
+  d.torso.material.color.setHex(suit); d.arms.forEach((m) => m.material.color.setHex(suit)); d.pads.material.color.setHex(tint(t.project));
+  if (d.titleShown !== t.title) { const old = a.group.getObjectByName('tag'); if (old) a.group.remove(old); a.group.add(tag(t.title)); d.titleShown = t.title; }
+}
+
+function animate(a, t, dt) {
+  const g = a.group, d = g.userData, tk = d.ticket;
+  const dx = a.target.x - g.position.x, dz = a.target.z - g.position.z, dist = Math.hypot(dx, dz);
+  for (const m of [...d.arms, ...d.legs]) { m.rotation.x = 0; m.rotation.z = 0; }
+  g.position.y = 0;
+  if (dist > 0.08) {                                                        // walking to a new station
+    const step = Math.min(dist, SPEED * dt);
+    g.position.x += (dx / dist) * step; g.position.z += (dz / dist) * step;
+    g.rotation.y = Math.atan2(dx, dz);
+    const w = Math.sin(t / 110 + a.phase);
+    d.legs[0].rotation.x = w * 0.7; d.legs[1].rotation.x = -w * 0.7; d.arms[0].rotation.x = -w * 0.6; d.arms[1].rotation.x = w * 0.6; g.position.y = Math.abs(w) * 0.1;
+    return;
+  }
+  if (a.leaving) { a.gone = true; return; }
+  const face = tk.state === 'qa' ? Math.PI : 0;                             // the range faces away from the camera
+  g.rotation.y += Math.atan2(Math.sin(face - g.rotation.y), Math.cos(face - g.rotation.y)) * Math.min(1, dt * 8);
+  const w = Math.sin(t / 130 + a.phase), L = d.arms[0], R = d.arms[1];
+  if (tk.state === 'done') { L.rotation.z = -2.6; R.rotation.z = 2.6; g.position.y = Math.abs(Math.sin(t / 260 + a.phase)) * 0.45; }       // celebrating
+  else if (tk.state === 'needs-you') { R.rotation.z = 2.5 + Math.sin(t / 170 + a.phase) * 0.4; }                                              // waving the owner over
+  else if (!tk.workerAlive) { g.position.y = Math.sin(t / 600 + a.phase) * 0.03; }                                                             // idle, breathing
+  else if (tk.state === 'building') { L.rotation.x = -1.15 + Math.sin(t / 80 + a.phase) * 0.18; R.rotation.x = -1.15 - Math.sin(t / 80 + a.phase) * 0.18; }   // typing
+  else if (tk.state === 'fixing') { R.rotation.x = -0.5 + Math.sin(t / 140 + a.phase) * 1.1; L.rotation.x = -0.7; }                            // hammering
+  else if (tk.state === 'qa') { L.rotation.x = -1.5; R.rotation.x = -1.5; g.position.z = a.target.z + Math.max(0, Math.sin(t / 420 + a.phase)) * 0.08; } // aiming, recoil
+  else if (tk.state === 'planned') { R.rotation.x = -1.0 + w * 0.15; }                                                                         // pointing at the plan
+  else { L.rotation.x = -0.9; R.rotation.x = -0.9; }                                                                                           // waiting with crossed arms
+}
+
+function stationFor(state, i) {
+  const [x, z] = ZONES[state] ?? ZONES.building;
+  return new THREE.Vector3(x - 2.4 + (i % 3) * 2.4, 0, z - 1.9 + Math.floor(i / 3) * 2);
+}
+
+if (renderer) {
+  let last = performance.now();
+  (function loop(now) {
+    requestAnimationFrame(loop);
+    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    for (const [id, a] of actors) { animate(a, now, dt); if (a.gone) { figures.remove(a.group); actors.delete(id); } }
+    for (const b of pulse) b.material.emissiveIntensity = 0.6 + 0.4 * Math.sin(now / 300);
+    controls.update(); renderer.render(scene, camera);
+  })(last);
 }
 
 function showCard(t) {
   if (!t) { card.style.display = 'none'; return; }
-  card.innerHTML = `<h2>${esc(t.title)}</h2><p>State: ${esc(t.state)}</p><p>Worker: ${t.workerAlive ? 'alive' : 'none'}</p>` +
+  card.innerHTML = `<h2>${esc(t.title)}</h2><p>Project: ${esc(t.project)}</p><p>State: ${esc(t.state)}</p><p>Worker: ${t.workerAlive ? 'alive' : 'none'}</p>` +
     (t.fixRound ? `<p>Fix round: ${t.fixRound}</p>` : '') + (t.prUrl ? `<p><a href="${esc(t.prUrl)}" target="_blank" rel="noopener">PR</a></p>` : '');
   card.style.display = 'block';
 }
 
-function draw(tickets) {
-  const shown = []; let done = 0;
-  for (const t of tickets) { if (t.state === 'done' && ++done > DONE_CAP) continue; shown.push(t); }
-  hud.innerHTML = ORDER.map((s) => { const n = tickets.filter((t) => t.state === s).length; return `<div class="stat${n && s !== 'done' && s !== 'planned' ? ' hot' : ''}"><b>${n}</b><span>${s.replace('-', ' ')}</span></div>`; }).join('');
-  list.innerHTML = shown.map((t) => `<li>[${esc(t.state)}] ${esc(t.title)}${t.workerAlive ? ' (worker alive)' : ''}</li>`).join('');
-  if (!renderer) { list.style.display = 'block'; return; }
-  if (figures) scene.remove(figures);
-  figures = new THREE.Group(); scene.add(figures);
-  const slot = {};
-  for (const t of shown) {
-    const i = slot[t.state] = (slot[t.state] ?? -1) + 1, [x, z] = ZONES[t.state] ?? ZONES.building;
-    const f = figure(t); f.position.set(x - 2.4 + (i % 3) * 2.4, 0, z - 1.9 + Math.floor(i / 3) * 2); figures.add(f);
+let all = [];
+function renderFilters() {
+  const f = document.getElementById('filters'); f.innerHTML = '';
+  for (const p of ['all', ...projects]) {
+    const b = document.createElement('button'); b.className = 'chip' + (p === selected ? ' on' : '');
+    b.style.setProperty('--sw', p === 'all' ? '#ECE8E1' : hex(tint(p))); b.textContent = p;
+    b.onclick = () => { selected = p; renderFilters(); draw(all); }; f.appendChild(b);
   }
 }
 
-let polling = false;
+function draw(tickets) {
+  all = tickets;
+  const names = [...new Set(tickets.map((t) => t.project))].sort();
+  if (names.join('|') !== projects.join('|')) { projects = names; if (selected !== 'all' && !names.includes(selected)) selected = 'all'; renderFilters(); }
+  const pool = tickets.filter((t) => selected === 'all' || t.project === selected), shown = []; let done = 0;
+  for (const t of pool) { if (t.state === 'done' && ++done > DONE_CAP) continue; shown.push(t); }
+  hud.innerHTML = ORDER.map((s) => { const n = pool.filter((t) => t.state === s).length; return `<div class="stat${n && s !== 'done' && s !== 'planned' ? ' hot' : ''}"><b>${n}</b><span>${s.replace('-', ' ')}</span></div>`; }).join('');
+  list.innerHTML = shown.map((t) => `<li>[${esc(t.project)}] [${esc(t.state)}] ${esc(t.title)}${t.workerAlive ? ' (worker alive)' : ''}${t.prUrl ? ` <a href="${esc(t.prUrl)}" style="color:#17E0B5">PR</a>` : ''}${t.fixRound ? ` fix round ${t.fixRound}` : ''}</li>`).join('');
+  if (!renderer) { list.style.display = 'block'; return; }
+  if (!figures) { figures = new THREE.Group(); scene.add(figures); }
+  const keep = new Set(shown.map((t) => t.id)), slot = {};
+  for (const [id, a] of actors) if (!keep.has(id) && !a.leaving) { a.leaving = true; a.target = new THREE.Vector3(...SPAWN); }
+  for (const t of shown) {
+    const i = slot[t.state] = (slot[t.state] ?? -1) + 1;
+    let a = actors.get(t.id);
+    if (!a) { a = { group: person(t), target: null, phase: Math.random() * 6, leaving: false }; a.group.position.set(...SPAWN); figures.add(a.group); actors.set(t.id, a); }
+    a.leaving = false; a.group.userData.ticket = t; a.target = stationFor(t.state, i); dress(a);
+  }
+}
+
 async function poll() {
   if (polling) return;
   polling = true;
@@ -147,6 +214,7 @@ async function poll() {
   } catch (e) { banner.textContent = `Orca unreachable: ${e.message}`; banner.style.display = 'block'; }
   finally { polling = false; }
 }
+let polling = false;
 poll(); setInterval(poll, 5000);
 </script>
 </body>
