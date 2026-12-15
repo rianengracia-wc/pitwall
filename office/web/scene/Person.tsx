@@ -57,7 +57,7 @@ function Rigged({ ticket, tint, start, target, leaving, onGone, poseOverride }: 
 function Fallback({ ticket, tint, target, leaving, onGone }: PersonProps) {
   useEffect(() => { if (leaving) onGone?.(); }, [leaving, onGone]);   // a figure told to leave must still go, even without the model
   return (
-    <group position={[target[0], 0, target[1]]}>
+    <group position={[target[0], heightAt(target[0], target[1]), target[1]]}>
       <mesh position={[0, 1.3, 0]} castShadow><capsuleGeometry args={[0.4, 1.2, 4, 8]} /><meshStandardMaterial color={tint} /></mesh>
       <mesh position={[0, 2.5, 0]} castShadow><sphereGeometry args={[0.35, 12, 12]} /><meshStandardMaterial color="#ECE8E1" /></mesh>
       <Html position={[0, 3.2, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}><div className="tag" style={{ borderLeftColor: tint }}>{ticket.title}</div></Html>

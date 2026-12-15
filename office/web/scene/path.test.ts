@@ -44,3 +44,15 @@ test('crossing the river goes over the bridge', () => {
   assert.ok(r.some((p) => p[0] === ROAD_NODES.b1[0] && p[1] === ROAD_NODES.b1[1]));
   assert.ok(r.some((p) => p[0] === ROAD_NODES.b2[0] && p[1] === ROAD_NODES.b2[1]));
 });
+
+import { ROAD_EDGES } from '../world/layout.ts';
+
+test('a route from any point on a road to any station avoids water and obstacles (an agent re-targeted mid-walk)', () => {
+  for (const [a, b] of ROAD_EDGES) {
+    const [ax, az] = ROAD_NODES[a], [bx, bz] = ROAD_NODES[b], n = Math.max(1, Math.floor(Math.hypot(bx - ax, bz - az) / 3));
+    for (let k = 0; k <= n; k++) {
+      const from: [number, number] = [ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n];
+      for (const s of states) { const r = [from, ...route(from, stationFor(s, 0))]; assert.ok(clear(r), `from ${from} (${a}-${b}) to ${s}: ${JSON.stringify(r)}`); }
+    }
+  }
+});

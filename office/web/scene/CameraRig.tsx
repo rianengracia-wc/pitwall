@@ -17,8 +17,9 @@ export function CameraRig({ ctl, goal, live }: { ctl: RefObject<ElementRef<typeo
   useEffect(() => {
     const down = (e: KeyboardEvent) => { const k = e.key.toLowerCase(); if (KEYS.has(k) && !e.metaKey && !e.ctrlKey) { held.current.add(k); live.current = false; } };
     const up = (e: KeyboardEvent) => held.current.delete(e.key.toLowerCase());
-    addEventListener('keydown', down); addEventListener('keyup', up);
-    return () => { removeEventListener('keydown', down); removeEventListener('keyup', up); };
+    const drop = () => held.current.clear();                       // a keyup lost to alt-tab must not leave the camera panning
+    addEventListener('keydown', down); addEventListener('keyup', up); addEventListener('blur', drop);
+    return () => { removeEventListener('keydown', down); removeEventListener('keyup', up); removeEventListener('blur', drop); };
   }, [live]);
   useFrame(({ camera }, dt) => {
     const c = ctl.current;

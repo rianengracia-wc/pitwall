@@ -27,18 +27,34 @@ export function shortestPath(nodes: Record<string, P>, edges: [string, string][]
 }
 
 const states = Object.keys(ZONES) as State[];
-/** The road node a point hangs off: its position's anchor if it is within 12 of one, else the nearest node. */
-function hang([x, z]: P): string {
+type Start = { node: string; cost: number };
+const len = (a: P, b: P) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+
+/** Where a point joins the road graph: its position's anchor if within 12 of a site, else the two ends of the road it stands on (with the road distance to each). */
+function starts([x, z]: P): Start[] {
   let node = '', best = 12;
   for (const s of states) { const d = Math.hypot(x - ZONES[s][0], z - ZONES[s][1]); if (d <= best) { best = d; node = ANCHOR[s]; } }
-  if (node) return node;
-  return Object.keys(ROAD_NODES).reduce((a, b) => (Math.hypot(x - ROAD_NODES[a][0], z - ROAD_NODES[a][1]) <= Math.hypot(x - ROAD_NODES[b][0], z - ROAD_NODES[b][1]) ? a : b));
+  if (node) return [{ node, cost: 0 }];
+  let edge: [string, string] = ROAD_EDGES[0], near = Infinity, along = 0;
+  for (const [a, b] of ROAD_EDGES) {
+    const pa = ROAD_NODES[a], pb = ROAD_NODES[b], dx = pb[0] - pa[0], dz = pb[1] - pa[1], t = Math.max(0, Math.min(1, ((x - pa[0]) * dx + (z - pa[1]) * dz) / (dx * dx + dz * dz))), d = Math.hypot(x - (pa[0] + t * dx), z - (pa[1] + t * dz));
+    if (d < near) { near = d; edge = [a, b]; along = t * Math.hypot(dx, dz); }
+  }
+  const total = len(ROAD_NODES[edge[0]], ROAD_NODES[edge[1]]);
+  return [{ node: edge[0], cost: along }, { node: edge[1], cost: total - along }];
 }
 
-/** Waypoints from one point to another, ending at `to`: to the nearest road node, along the roads, then to `to`. */
+/** Waypoints from one point to another, ending at `to`: along the roads, never straight across open ground except inside a site. */
 export function route(from: P, to: P): P[] {
-  const a = hang(from), b = hang(to);
-  if (a === b) return [to];
-  const pts = [...shortestPath(ROAD_NODES, ROAD_EDGES, a, b).map((n) => ROAD_NODES[n]), to];
+  const A = starts(from), B = starts(to);
+  if (A.length === 1 && B.length === 1 && A[0].node === B[0].node) return [to];
+  let best: string[] = [], bestCost = Infinity;
+  for (const a of A) for (const b of B) {
+    const path = shortestPath(ROAD_NODES, ROAD_EDGES, a.node, b.node);
+    if (!path.length) continue;
+    const cost = a.cost + b.cost + path.slice(1).reduce((c, n, i) => c + len(ROAD_NODES[path[i]], ROAD_NODES[n]), 0);
+    if (cost < bestCost) { bestCost = cost; best = path; }
+  }
+  const pts = [...best.map((n) => ROAD_NODES[n]), to];
   return pts.filter((p, i) => i === 0 || p[0] !== pts[i - 1][0] || p[1] !== pts[i - 1][1]);
 }

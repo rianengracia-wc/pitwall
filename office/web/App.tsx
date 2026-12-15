@@ -10,6 +10,7 @@ import { Scene, type Fly } from './scene/Scene.tsx';
 import { Minimap } from './ui/Minimap.tsx';
 import { Lab } from './scene/Lab.tsx';
 import { Controls } from './ui/Controls.tsx';
+import { Guard } from './ui/Guard.tsx';
 
 const hasWebGL = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } };
 
@@ -19,7 +20,7 @@ export function App() {
   const [choice, setChoice] = useState('all'), [picked, setPicked] = useState<Ticket | null>(null), [now, setNow] = useState(Date.now()), [resets, setResets] = useState(0), [fly, setFly] = useState<Fly | null>(null);
   const [high, setHigh] = useState(() => { try { return localStorage.getItem('office-quality') !== 'low'; } catch { return true; } });
   const toggleQuality = () => setHigh((h) => { try { localStorage.setItem('office-quality', h ? 'low' : 'high'); } catch { /* private window: the choice just is not remembered */ } return !h; });
-  const gl = useMemo(hasWebGL, []);
+  const gl = useMemo(hasWebGL, []), [failed, setFailed] = useState(false), canvas = gl && !failed;   // a scene that throws falls back to the flat list
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(id); }, []);
   const projects = useMemo(() => [...new Set(tickets.map((t) => t.project))].sort(), [tickets]);
   const selected = projects.includes(choice) ? choice : 'all';
@@ -28,18 +29,18 @@ export function App() {
 
   return (
     <>
-      {gl && <Scene pool={pool} projects={projects} onPick={setPicked} focus={card} fly={fly} resets={resets} high={high} />}
+      {canvas && <Guard onError={() => setFailed(true)}><Scene pool={pool} projects={projects} onPick={setPicked} focus={card} fly={fly} resets={resets} high={high} /></Guard>}
       <Hud pool={pool} />
       <Filters projects={projects} selected={selected} onSelect={setChoice} />
       <div className={`updated${error ? ' bad' : ''}`}>{error ? 'ORCA UNREACHABLE' : updatedAt === null ? 'CONNECTING' : `UPDATED ${Math.round((now - updatedAt) / 1000)}S AGO`}</div>
       {error && <div className="banner">Orca unreachable: {error}</div>}
       {updatedAt !== null && !pool.length && <div className="empty">No active tickets. Waiting for work.</div>}
-      {gl ? <Panel pool={pool} projects={projects} onPick={setPicked} /> : (
+      {canvas ? <Panel pool={pool} projects={projects} onPick={setPicked} /> : (
         <ul className="list">{pool.map((t) => <li key={t.id}>[{t.project}] [{t.state}] {t.title}{t.workerAlive ? ' (worker alive)' : ''}{t.fixRound ? ` fix round ${t.fixRound}` : ''}{t.prUrl && <> <a href={t.prUrl} style={{ color: '#17E0B5' }}>PR</a></>}</li>)}</ul>
       )}
       <Card ticket={card} projects={projects} />
-      {gl && <Controls high={high} onQuality={toggleQuality} onReset={() => { setPicked(null); setFly(null); setResets((n) => n + 1); }} />}
-      {gl && <Minimap pool={pool} projects={projects} onGo={(x, z) => { setPicked(null); setFly((f) => ({ x, z, n: (f?.n ?? 0) + 1 })); }} />}
+      {canvas && <Controls high={high} onQuality={toggleQuality} onReset={() => { setPicked(null); setFly(null); setResets((n) => n + 1); }} />}
+      {canvas && <Minimap pool={pool} projects={projects} onGo={(x, z) => { setPicked(null); setFly((f) => ({ x, z, n: (f?.n ?? 0) + 1 })); }} />}
     </>
   );
 }
