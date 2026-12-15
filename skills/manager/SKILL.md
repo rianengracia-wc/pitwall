@@ -40,7 +40,7 @@ Each ticket is in one state. Record it on the ticket's item as a comment `state:
 |---|---|---|---|---|
 | planned | owner approves the plan | a slot under `concurrency` | start the worker | building |
 | building | worker reports PR open | manifest has no `qa` block, or the ticket has no UI change | comment the PR | pr-open |
-| building | worker reports PR open, CI green | `qa` block set and the ticket touches UI | start a QA worker (`pitwall:qa-<kind>`), under `qa.device_slots` | qa |
+| building | worker reports done, PR or not | `qa` block set and the ticket touches UI | start a separate QA worker in the builder's worktree (`pitwall:qa-<kind>`), after the builder has stopped, under `qa.device_slots` | qa |
 | building | worker ends with no PR | none | tell the owner, set the item `waiting` | waiting |
 | pr-open | ci_failed | fix rounds < `max_fix_rounds` | send the failure to the live worker, or start a fix worker; count a round | fixing |
 | pr-open | ci_failed | rounds = `max_fix_rounds` | tell the owner what failed | waiting |
