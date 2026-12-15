@@ -19,9 +19,22 @@
   .chip { background: var(--card); color: var(--ink); border: 0; border-left: 3px solid var(--sw, var(--red)); padding: 4px 14px 4px 10px; font: 500 15px 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .1em; cursor: pointer; clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%); opacity: .6; }
   .chip.on { opacity: 1; background: #2c333a; }
   #banner { position: fixed; top: 100px; left: 14px; background: var(--red); color: #fff; padding: 6px 14px; clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); display: none; letter-spacing: .08em; }
-  #card { position: fixed; right: 18px; bottom: 18px; width: 300px; background: var(--card); padding: 14px 16px; border-left: 4px solid var(--red); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%); display: none; }
+  #card { position: fixed; right: 14px; bottom: 14px; width: 290px; background: var(--card); padding: 14px 16px; border-left: 4px solid var(--red); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%); display: none; }
   #card h2 { margin: 0 0 6px; font-size: 22px; } #card p { margin: 2px 0; font-size: 15px; letter-spacing: .06em; opacity: .85; }
   #card a { color: var(--teal); }
+  #updated { position: fixed; top: 16px; right: 16px; font-size: 14px; letter-spacing: .14em; opacity: .7; }
+  #updated.bad { color: var(--red); opacity: 1; }
+  #empty { position: fixed; top: 45%; left: 50%; transform: translate(-50%, -50%); background: rgba(31,35,38,.92); padding: 14px 34px; border-left: 4px solid var(--teal); font-size: 24px; letter-spacing: .14em; display: none; pointer-events: none; clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%); }
+  #panel { position: fixed; top: 52px; right: 14px; width: 290px; max-height: calc(100vh - 360px); overflow-y: auto; background: rgba(31,35,38,.94); display: none; }
+  #panel h3 { margin: 0; padding: 8px 12px; font-size: 15px; letter-spacing: .14em; background: #2c333a; border-left: 4px solid var(--sw, var(--red)); display: flex; justify-content: space-between; }
+  .row { padding: 7px 12px; font-size: 16px; letter-spacing: .05em; cursor: pointer; display: flex; gap: 8px; align-items: center; border-bottom: 1px solid #2c333a; }
+  .row:hover { background: #2c333a; }
+  .badge { font-size: 12px; padding: 1px 6px; background: var(--red); color: #fff; letter-spacing: .1em; flex: none; }
+  .row .t { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #55606a; flex: none; } .dot.on { background: var(--teal); box-shadow: 0 0 8px var(--teal); }
+  .steps { display: flex; gap: 3px; margin: 8px 0; } .step { flex: 1; font-size: 11px; text-align: center; padding: 3px 0; background: #2c333a; opacity: .55; letter-spacing: .06em; }
+  .step.on { opacity: 1; background: var(--sw, var(--red)); color: #0F1923; font-weight: 700; }
+  .btn { display: inline-block; margin-top: 6px; padding: 5px 16px; background: var(--teal); color: #0F1923 !important; font-weight: 700; text-decoration: none; letter-spacing: .1em; clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
   #list { display: none; padding: 80px 20px; } #list li { margin: 6px 0; font-size: 18px; }
 </style>
 </head>
@@ -29,11 +42,15 @@
 <div id="hud"></div>
 <div id="filters"></div>
 <div id="banner"></div>
+<div id="updated"></div>
+<div id="empty">No active tickets. Waiting for work.</div>
+<div id="panel"></div>
 <div id="card"></div>
 <ul id="list"></ul>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 let THREE = null, OrbitControls = null;
+let focusId = null, lastOk = 0, lastFail = false;
 try { THREE = await import('three'); ({ OrbitControls } = await import('three/addons/controls/OrbitControls.js')); } catch { /* CDN unreachable: flat list below */ }
 
 const COLORS = { navy: 0x0F1923, ink: 0xECE8E1, red: 0xFF4655, teal: 0x17E0B5, steel: 0x2B333A };
@@ -44,7 +61,7 @@ const DONE_CAP = 8;
 let renderer;
 try { renderer = THREE ? new THREE.WebGLRenderer({ antialias: true }) : null; } catch { renderer = null; }
 
-const hud = document.getElementById('hud'), banner = document.getElementById('banner'), card = document.getElementById('card'), list = document.getElementById('list');
+const hud = document.getElementById('hud'), panel = document.getElementById('panel'), updated = document.getElementById('updated'), emptyMsg = document.getElementById('empty'), banner = document.getElementById('banner'), card = document.getElementById('card'), list = document.getElementById('list');
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 function label(text) {
@@ -158,21 +175,44 @@ function stationFor(state, i) {
 
 if (renderer) {
   let last = performance.now();
+  controls.addEventListener('start', () => { focusId = null; });
   (function loop(now) {
     requestAnimationFrame(loop);
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
     for (const [id, a] of actors) { animate(a, now, dt); if (a.gone) { figures.remove(a.group); actors.delete(id); } }
+    const fa = focusId && actors.get(focusId); if (fa) controls.target.lerp(new THREE.Vector3(fa.group.position.x, 1.5, fa.group.position.z), 0.08);
     for (const b of pulse) b.material.emissiveIntensity = 0.6 + 0.4 * Math.sin(now / 300);
     controls.update(); renderer.render(scene, camera);
   })(last);
 }
 
+const STEPS = ['planned', 'building', 'qa', 'PR', 'done'], STEP_OF = { planned: 0, building: 1, fixing: 1, qa: 2, 'pr-open': 3, waiting: 3, 'needs-you': 3, done: 4 };
 function showCard(t) {
   if (!t) { card.style.display = 'none'; return; }
-  card.innerHTML = `<h2>${esc(t.title)}</h2><p>Project: ${esc(t.project)}</p><p>State: ${esc(t.state)}</p><p>Worker: ${t.workerAlive ? 'alive' : 'none'}</p>` +
-    (t.fixRound ? `<p>Fix round: ${t.fixRound}</p>` : '') + (t.prUrl ? `<p><a href="${esc(t.prUrl)}" target="_blank" rel="noopener">PR</a></p>` : '');
+  const at = STEP_OF[t.state] ?? 1, col = hex(tint(t.project));
+  card.style.borderLeftColor = col; card.style.setProperty('--sw', col);
+  card.innerHTML = `<h2>${esc(t.title)}</h2><p>${esc(t.project)}</p>` +
+    `<div class="steps">${STEPS.map((n, k) => `<div class="step${k === at ? ' on' : ''}">${n}</div>`).join('')}</div>` +
+    `<p>${esc(t.state.replace('-', ' '))}${t.fixRound ? ` · fix round ${t.fixRound}` : ''}</p>` +
+    `<p><span class="dot${t.workerAlive ? ' on' : ''}"></span> worker ${t.workerAlive ? 'alive' : 'none'}</p>` +
+    (t.prUrl ? `<a class="btn" href="${esc(t.prUrl)}" target="_blank" rel="noopener">Open PR</a>` : '');
   card.style.display = 'block';
 }
+
+function focusOn(id) { const a = actors.get(id); if (!a) return; focusId = id; showCard(a.group.userData.ticket); }
+function renderPanel(pool) {
+  panel.style.display = renderer && pool.length ? 'block' : 'none';
+  panel.innerHTML = projects.filter((p) => pool.some((t) => t.project === p)).map((p) => {
+    const rows = pool.filter((t) => t.project === p);
+    return `<h3 style="--sw:${hex(tint(p))}"><span>${esc(p)}</span><span>${rows.length}</span></h3>` +
+      rows.map((t) => `<div class="row" data-id="${esc(t.id)}"><span class="badge">${esc(t.state.replace('-', ' '))}</span><span class="t">${esc(t.title)}</span><span class="dot${t.workerAlive ? ' on' : ''}"></span></div>`).join('');
+  }).join('');
+  panel.querySelectorAll('.row').forEach((r) => { r.onclick = () => focusOn(r.dataset.id); });
+}
+setInterval(() => {
+  const age = lastOk ? Math.round((Date.now() - lastOk) / 1000) : null;
+  updated.className = lastFail ? 'bad' : ''; updated.textContent = lastFail ? 'ORCA UNREACHABLE' : age === null ? 'CONNECTING' : `UPDATED ${age}S AGO`;
+}, 1000);
 
 let all = [];
 function renderFilters() {
@@ -190,6 +230,7 @@ function draw(tickets) {
   if (names.join('|') !== projects.join('|')) { projects = names; if (selected !== 'all' && !names.includes(selected)) selected = 'all'; renderFilters(); }
   const pool = tickets.filter((t) => selected === 'all' || t.project === selected), shown = []; let done = 0;
   for (const t of pool) { if (t.state === 'done' && ++done > DONE_CAP) continue; shown.push(t); }
+  emptyMsg.style.display = shown.length ? 'none' : 'block'; renderPanel(shown);
   hud.innerHTML = ORDER.map((s) => { const n = pool.filter((t) => t.state === s).length; return `<div class="stat${n && s !== 'done' && s !== 'planned' ? ' hot' : ''}"><b>${n}</b><span>${s.replace('-', ' ')}</span></div>`; }).join('');
   list.innerHTML = shown.map((t) => `<li>[${esc(t.project)}] [${esc(t.state)}] ${esc(t.title)}${t.workerAlive ? ' (worker alive)' : ''}${t.prUrl ? ` <a href="${esc(t.prUrl)}" style="color:#17E0B5">PR</a>` : ''}${t.fixRound ? ` fix round ${t.fixRound}` : ''}</li>`).join('');
   if (!renderer) { list.style.display = 'block'; return; }
@@ -210,8 +251,8 @@ async function poll() {
   try {
     const r = await fetch('/data'), body = await r.json();
     if (!r.ok) throw new Error(body.error ?? r.status);
-    banner.style.display = 'none'; draw(body.tickets);
-  } catch (e) { banner.textContent = `Orca unreachable: ${e.message}`; banner.style.display = 'block'; }
+    banner.style.display = 'none'; lastOk = Date.now(); lastFail = false; draw(body.tickets);
+  } catch (e) { lastFail = true; banner.textContent = `Orca unreachable: ${e.message}`; banner.style.display = 'block'; }
   finally { polling = false; }
 }
 let polling = false;
