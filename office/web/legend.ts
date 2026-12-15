@@ -3,7 +3,7 @@ import { STATE_COLOR } from './colors.ts';
 
 export const PLACES: Record<State, { name: string; plain: string }> = {
   planned: { name: 'COMMAND POST', plain: 'planning' }, building: { name: 'SUPPLY YARD', plain: 'building' }, fixing: { name: 'REPAIR DEPOT', plain: 'fixing' },
-  qa: { name: 'QA RANGE', plain: 'testing' }, 'pr-open': { name: 'CHECKPOINT', plain: 'in review' }, waiting: { name: 'REST AREA', plain: 'waiting' },
+  qa: { name: 'QA RANGE', plain: 'testing' }, 'pr-open': { name: 'CHECKPOINT', plain: 'in review' }, waiting: { name: 'REST AREA', plain: 'in review / waiting' },
   'needs-you': { name: 'ALERT MAST', plain: 'needs you' }, done: { name: 'LANDING ZONE', plain: 'shipped' },
 };
 
