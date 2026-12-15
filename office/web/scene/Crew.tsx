@@ -3,10 +3,11 @@ import { useFrame } from '@react-three/fiber';
 import type { Ticket } from '../../tickets.ts';
 import { nearest } from '../legend.ts';
 import { slots, stationFor, tint } from '../model.ts';
+import { roleFor } from '../roles.ts';
 import { Person } from './Person.tsx';
 import { ENTRANCE } from './path.ts';
 
-type Member = { ticket: Ticket; target: [number, number]; leaving: boolean };
+type Member = { ticket: Ticket; target: [number, number]; leaving: boolean; index: number };
 
 export function Crew({ pool, projects, onPick, labels = true }: { pool: Ticket[]; projects: string[]; onPick: (t: Ticket) => void; labels?: boolean }) {
   const [crew, setCrew] = useState<Map<string, Member>>(new Map());
@@ -15,7 +16,7 @@ export function Crew({ pool, projects, onPick, labels = true }: { pool: Ticket[]
     const at = slots(pool);
     setCrew((prev) => {
       const next = new Map<string, Member>();
-      for (const t of pool) { const s = at.get(t.id)!; next.set(t.id, { ticket: t, target: stationFor(s.state, s.index), leaving: false }); }
+      for (const t of pool) { const s = at.get(t.id)!; next.set(t.id, { ticket: t, target: stationFor(s.state, s.index), leaving: false, index: s.index }); }
       for (const [id, m] of prev) if (!next.has(id)) next.set(id, { ...m, target: ENTRANCE, leaving: true });
       return next;
     });
@@ -30,7 +31,7 @@ export function Crew({ pool, projects, onPick, labels = true }: { pool: Ticket[]
     <>
       {[...crew].map(([id, m]) => (
         <group key={id} onClick={() => !m.leaving && onPick(m.ticket)}>
-          <Person ticket={m.ticket} tint={tint(m.ticket.project, projects)} start={ENTRANCE} target={m.target} leaving={m.leaving} labels={labels} tagOk={allowed}
+          <Person ticket={m.ticket} tint={tint(m.ticket.project, projects)} start={ENTRANCE} target={m.target} leaving={m.leaving} role={roleFor(m.ticket.state, m.index)} labels={labels} tagOk={allowed}
             onGone={() => setCrew((c) => { const n = new Map(c); n.delete(id); return n; })} />
         </group>
       ))}

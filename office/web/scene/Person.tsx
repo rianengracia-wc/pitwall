@@ -2,7 +2,7 @@ import { Component, Suspense, useEffect, useMemo, useRef, type ReactNode } from 
 import { useFrame } from '@react-three/fiber';
 import { useAnimations, useGLTF } from '@react-three/drei';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
-import type { Group, Mesh, Object3D } from 'three';
+import { AnimationClip, Box3, type Group, type Mesh, type Object3D } from 'three';
 import type { RefObject } from 'react';
 import { AgentTag } from './AgentTag.tsx';
 import type { Ticket } from '../../tickets.ts';
@@ -10,17 +10,30 @@ import { poseFor, stepToward } from './actors.ts';
 import { route } from './path.ts';
 import { heightAt } from '../world/terrain.ts';
 import { applyOffsets, offsetsFor } from './poses.ts';
+import { roleFor, type Body, type Role } from '../roles.ts';
+import { Gear } from './Gear.tsx';
 
-const URL = '/models/Soldier.glb', SCALE = 1.6, WALK = 4.5, RUN = 9, RUN_OVER = 20;   // run when more than 20 units of route remain
+const SOLDIER = '/models/Soldier.glb', WOMAN = '/models/Michelle.glb', SCALE = 1.6, WALK = 4.5, RUN = 9, RUN_OVER = 20;   // run when more than 20 units of route remain
 const BONE_NAMES = ['LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm', 'LeftUpLeg', 'RightUpLeg', 'LeftLeg', 'RightLeg', 'Spine', 'Head'];
 
-export type PersonProps = { ticket: Ticket; tint: string; start: [number, number]; target: [number, number]; leaving?: boolean; onGone?: () => void; poseOverride?: ReturnType<typeof poseFor>; labels?: boolean; tagOk?: RefObject<Set<string>> };
+export type PersonProps = { ticket: Ticket; tint: string; start: [number, number]; target: [number, number]; leaving?: boolean; onGone?: () => void; poseOverride?: ReturnType<typeof poseFor>; labels?: boolean; tagOk?: RefObject<Set<string>>; role?: Role };
 
-function Rigged({ ticket, tint, start, target, leaving, onGone, poseOverride, labels, tagOk }: PersonProps) {
-  const gltf = useGLTF(URL);
-  const body = useMemo(() => clone(gltf.scene), [gltf.scene]);
+const heightOf = (o: Object3D) => { o.updateMatrixWorld(true); const b = new Box3().setFromObject(o); return b.max.y - b.min.y; };
+
+function Rigged({ ticket, tint, start, target, leaving, onGone, poseOverride, labels, tagOk, role: given, body: kind }: PersonProps & { body: Body }) {
+  const role = given ?? roleFor(ticket.state, 0);
+  const soldier = useGLTF(SOLDIER), gltf = useGLTF(kind === 'woman' ? WOMAN : SOLDIER);
+  // Both bodies share the Mixamo skeleton, so the Soldier's Idle, Walk and Run clips drive either; the woman is scaled to the Soldier's height.
+  const body = useMemo(() => {
+    const c = clone(gltf.scene);
+    if (!c.getObjectByName('mixamorigHips')) throw new Error('rig mismatch: the clips would not bind');   // caught by Person, which falls back to the Soldier body
+    if (kind === 'woman') { c.scale.multiplyScalar(heightOf(soldier.scene) / heightOf(c)); c.updateMatrixWorld(true); c.position.y -= new Box3().setFromObject(c).min.y; }   // feet on the ground
+    return c;
+  }, [gltf.scene, soldier.scene, kind]);
   const root = useRef<Group>(null), pos = useRef<[number, number]>(start), path = useRef(route(start, target)), goal = useRef(String(target)), face = useRef(0), clock = useRef(Math.random() * 6), current = useRef('Idle');
-  const { actions } = useAnimations(gltf.animations, root);
+  // The woman's hips rest in a different orientation, so her borrowed clips drop the hip tracks (she keeps the limb motion, and loses the hip sway).
+  const clips = useMemo(() => (kind === 'woman' ? soldier.animations.map((c) => new AnimationClip(c.name, c.duration, c.tracks.filter((t) => !t.name.startsWith('mixamorigHips.')))) : soldier.animations), [soldier.animations, kind]);
+  const { actions } = useAnimations(clips, root);
   const bones = useMemo(() => Object.fromEntries(BONE_NAMES.map((n) => [n, body.getObjectByName('mixamorig' + n) as Object3D | undefined])), [body]);
 
   useEffect(() => { actions.Idle?.reset().play(); }, [actions]);
@@ -51,6 +64,7 @@ function Rigged({ ticket, tint, start, target, leaving, onGone, poseOverride, la
   return (
     <group ref={root} position={[start[0], 0, start[1]]} scale={SCALE}>
       <group rotation={[0, Math.PI, 0]}><primitive object={body} /></group>
+      <Gear role={role} body={kind} model={body} />
       <AgentTag ticket={ticket} tint={tint} y={2.15} at={root} labels={labels} tagOk={tagOk} />
     </group>
   );
@@ -74,7 +88,10 @@ class Guard extends Component<{ fallback: ReactNode; children: ReactNode }, { ba
   render() { return this.state.bad ? this.props.fallback : this.props.children; }
 }
 
+// The woman falls back to the Soldier body if her model fails or does not bind; the Soldier falls back to a plain capsule.
 export function Person(p: PersonProps) {
-  return <Guard fallback={<Fallback {...p} />}><Suspense fallback={null}><Rigged {...p} /></Suspense></Guard>;
+  const body = p.role?.body ?? 'soldier';
+  const soldier = <Guard fallback={<Fallback {...p} />}><Suspense fallback={null}><Rigged {...p} body="soldier" /></Suspense></Guard>;
+  return body === 'woman' ? <Guard fallback={soldier}><Suspense fallback={null}><Rigged {...p} body="woman" /></Suspense></Guard> : soldier;
 }
-useGLTF.preload(URL);
+useGLTF.preload(SOLDIER);
