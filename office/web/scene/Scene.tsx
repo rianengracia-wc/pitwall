@@ -6,6 +6,8 @@ import { Vector3 } from 'three';
 import type { Ticket } from '../../tickets.ts';
 import { slots, stationFor } from '../model.ts';
 import { Atmosphere } from '../world/Atmosphere.tsx';
+import { Enemies } from '../world/Enemies.tsx';
+import { enemiesFor } from '../world/enemies.ts';
 import { Obstacles } from '../world/Obstacles.tsx';
 import { Bridge, Roads } from '../world/Roads.tsx';
 import { Rings } from '../world/Rings.tsx';
@@ -28,7 +30,7 @@ function startGoal(): Goal {
 }
 
 export function Scene({ pool, projects, onPick, focus, fly, resets, high, labels, onGo }: Props) {
-  const summary = useMemo(() => summarize(pool), [pool]);
+  const summary = useMemo(() => summarize(pool), [pool]), enemies = useMemo(() => enemiesFor(pool), [pool]);
   const ctl = useRef<ElementRef<typeof OrbitControls>>(null), live = useRef(true), start = useMemo(startGoal, []);
   const goal = useMemo(() => {
     const s = focus && slots(pool).get(focus.id);
@@ -47,6 +49,7 @@ export function Scene({ pool, projects, onPick, focus, fly, resets, high, labels
       {high && <Atmosphere />}
       <Rings summary={summary} /><ZoneLabels summary={summary} onGo={onGo} visible={labels} />
       <Crew pool={pool} projects={projects} onPick={onPick} labels={labels} />
+      <Enemies enemies={enemies} effects={high} />
       <OrbitControls ref={ctl} target={start.target.toArray()} minDistance={4} maxDistance={260} maxPolarAngle={Math.PI / 2.05} onStart={() => { live.current = false; }} />
       <CameraRig ctl={ctl} goal={goal} live={live} />
       {high && <EffectComposer multisampling={0}><Bloom luminanceThreshold={0.9} intensity={0.8} mipmapBlur /><Vignette offset={0.25} darkness={0.7} /></EffectComposer>}
