@@ -21,7 +21,7 @@ export function toTickets(items: unknown[], workers: unknown[]): Ticket[] {
       id: i.uid,
       title: prefixed ? i.title.slice(m![0].length) : i.title,
       state: prefixed ?? FROM_STATUS[i.status] ?? 'building',
-      prUrl: pr && (pr.startsWith('http') ? pr : pr.replace(/^([^#]+)#(\d+)$/, 'https://github.com/$1/pull/$2')),
+      prUrl: pr && (/^https?:\/\//.test(pr) ? pr : /^[\w.-]+\/[\w.-]+#\d+$/.test(pr) ? pr.replace('#', '/pull/').replace(/^/, 'https://github.com/') : undefined),
       workerAlive: links.some((l) => l.kind === 'dispatch' && alive.has(l.ref)),
       fixRound: round ? Number(round) : undefined,
     };

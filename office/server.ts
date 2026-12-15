@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { toTickets, type Ticket } from './tickets.ts';
 
 const exec = promisify(execFile);
-const orca = async (args: string[]) => (await exec('orca', args, { maxBuffer: 16 * 1024 * 1024 })).stdout;
+const orca = async (args: string[]) => (await exec('orca', args, { maxBuffer: 16 * 1024 * 1024, timeout: 10_000 })).stdout;
 
 async function ask(run: (args: string[]) => Promise<string>, args: string[]) {
   const out = JSON.parse(await run(args));
@@ -14,7 +14,13 @@ async function ask(run: (args: string[]) => Promise<string>, args: string[]) {
   return out.result;
 }
 
-export async function collect(run: (args: string[]) => Promise<string>): Promise<Ticket[]> {
+export function collect(run: (args: string[]) => Promise<string>, timeoutMs = 15_000): Promise<Ticket[]> {
+  let timer: NodeJS.Timeout;
+  const late = new Promise<never>((_, no) => { timer = setTimeout(() => no(new Error('orca timed out')), timeoutMs); });
+  return Promise.race([gather(run), late]).finally(() => clearTimeout(timer));
+}
+
+async function gather(run: (args: string[]) => Promise<string>): Promise<Ticket[]> {
   const { bots } = await ask(run, ['bot', 'list', '--json']);
   const items: unknown[] = [];
   for (const b of bots) items.push(...(await ask(run, ['bot', 'item', 'list', '--bot', b.name, '--all', '--json'])).items);

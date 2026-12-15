@@ -29,8 +29,8 @@
 <ul id="list"></ul>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+let THREE = null, OrbitControls = null;
+try { THREE = await import('three'); ({ OrbitControls } = await import('three/addons/controls/OrbitControls.js')); } catch { /* CDN unreachable: flat list below */ }
 
 const COLORS = { navy: 0x0F1923, ink: 0xECE8E1, red: 0xFF4655, teal: 0x17E0B5, steel: 0x2B333A };
 const ORDER = ['planned', 'building', 'fixing', 'qa', 'pr-open', 'waiting', 'needs-you', 'done'];
@@ -38,7 +38,7 @@ const ZONES = { planned: [-14, -4], building: [-7, -4], fixing: [-7, 5], qa: [1,
 const DONE_CAP = 8;
 
 let renderer;
-try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { renderer = null; }
+try { renderer = THREE ? new THREE.WebGLRenderer({ antialias: true }) : null; } catch { renderer = null; }
 
 const hud = document.getElementById('hud'), banner = document.getElementById('banner'), card = document.getElementById('card'), list = document.getElementById('list');
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -119,12 +119,16 @@ function draw(tickets) {
   }
 }
 
+let polling = false;
 async function poll() {
+  if (polling) return;
+  polling = true;
   try {
     const r = await fetch('/data'), body = await r.json();
     if (!r.ok) throw new Error(body.error ?? r.status);
     banner.style.display = 'none'; draw(body.tickets);
   } catch (e) { banner.textContent = `Orca unreachable: ${e.message}`; banner.style.display = 'block'; }
+  finally { polling = false; }
 }
 poll(); setInterval(poll, 5000);
 </script>

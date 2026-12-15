@@ -44,3 +44,8 @@ test('fix round is read from the description', () => {
 test('empty input gives no tickets', () => {
   assert.deepEqual(toTickets([], []), []);
 });
+
+test('a pr link that is not http(s) or owner/repo#n gives no prUrl', () => {
+  const links = [{ kind: 'pr', ref: 'javascript:alert(1)' }];
+  assert.equal(toTickets([item({ links })], [])[0].prUrl, undefined);
+});

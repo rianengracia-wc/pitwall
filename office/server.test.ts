@@ -30,3 +30,7 @@ test('collect rejects when orca fails', async () => {
 test('collect rejects when orca answers ok:false', async () => {
   await assert.rejects(collect(async () => JSON.stringify({ ok: false, error: { message: 'nope' } })), /nope/);
 });
+
+test('collect rejects when orca does not answer in time', async () => {
+  await assert.rejects(collect(() => new Promise<string>(() => {}), 50), /timed out/);
+});
