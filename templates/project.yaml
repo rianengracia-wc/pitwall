@@ -11,5 +11,6 @@ setup: "true"              # run in each new worktree, e.g. npm ci; "true" is a 
 test: "true"               # e.g. npm test
 concurrency: 3
 max_fix_rounds: 5
-qa:
+qa:                        # remove this block to skip QA
+  kind: web                # web | mobile (needs pitwall:qa-<kind>)
   device_slots: 1          # serialize QA tasks that need a simulator
