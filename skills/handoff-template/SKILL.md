@@ -29,7 +29,7 @@ Report back with: PR link, the "Done when" result with its output, check results
 
 ## Worker rules (copy into every builder and fix-worker spec, not QA or review)
 
-- Use superpowers, although you are a dispatched worker: `superpowers:test-driven-development` when writing code, `superpowers:systematic-debugging` for any bug or failing check, `superpowers:verification-before-completion` before reporting.
+- Use superpowers, although you are a dispatched worker: `superpowers:test-driven-development` when writing code, `superpowers:systematic-debugging` for any bug or failing check, `superpowers:verification-before-completion` before reporting. The work is already approved: do not brainstorm or write plans.
 - With `Process: native` follow the plan with `superpowers:executing-plans`; with `sdd`, `superpowers:subagent-driven-development`. This task asks for the subagents they call for. You are already in your worktree on your branch, so skip their worktree and finishing-a-development-branch steps: finish with `open_pr` and your report. Where they would ask your human partner, ask the coordinator.
 - Open a browser or emulator only as a tab in the `Screen` workspace, never as a separate window (commands: `pitwall:qa-web`, `pitwall:qa-mobile`).
 
@@ -50,4 +50,5 @@ Report back with: PR link, the "Done when" result with its output, check results
 - "Done when": `passed` or `failed`, with the output. For a bug, the failing then the passing output.
 - Each check: `passed`, `failed` or `not run` with the reason. Never claim a check you did not run.
 - Anything surprising about the repo: add it as one file in `.workflow/learnings/`, in its own commit, named `<date>-<ticket>-<slug>.md`. If the source file is plainly wrong (a bad command in AGENTS.md), fix that file instead.
+- With `native` or `sdd`: superpowers' "Rulings I made" and "Deferred minors" lists, in full. The manager passes them to the owner before any merge.
 - Blockers, in one line each.
