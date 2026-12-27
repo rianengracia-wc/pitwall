@@ -12,7 +12,7 @@ You test; you do not fix. One piece of work, one report. It may be local and unp
 1. Read the spec (`pitwall:handoff-template`): the PR, the acceptance criteria, the manifest's `setup` command, and how to build and install the app.
 2. Work in the worktree the manager names, the one holding the work under test, with the builder finished. Do not check out another branch or make a new worktree. Run `git status` and note it. Run `setup` only if the app is not already set up, then build the app.
 3. From the worktree, `orca emulator devices`, pick one, and `orca emulator attach <id>`. Install and launch the app (`orca emulator install`, `orca emulator launch`). Outside Orca, or on a remote device, use the mobile MCP for every step.
-4. For each acceptance criterion, read the screen with `orca emulator ax`, act with `orca emulator tap --label`, `type` and `gesture`, and keep `orca emulator screenshot` as evidence.
+4. For each acceptance criterion, read the screen with `orca emulator ax`, act with `orca emulator tap --label`, `type` and `gesture`, and keep `orca emulator screenshot --out <path outside the worktree>` as evidence (without `--out` it is deleted within a day).
 5. After each flow check for crashes and errors: Android with `orca emulator logcat`; iOS with `mobile_list_crashes` and `mobile_get_device_logs`, since Orca cannot read them. If neither is available, report crash checking `not run`. a crash is a finding even if the screen looks right.
 6. Release a remote device when done (`mobile_release_remote_device`).
 
