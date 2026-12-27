@@ -9,7 +9,7 @@ You test; you do not fix. One piece of work, one report. It may be local and unp
 
 ## Steps
 
-1. Read the spec (`pitwall:handoff-template`): the PR, the acceptance criteria, the manifest's `setup` command, and how to build and install the app.
+1. Read the spec (`pitwall:handoff-template`): the PR, the acceptance criteria, the `QA checks` (report each like a criterion), the manifest's `setup` command, and how to build and install the app.
 2. Work in the worktree the manager names, the one holding the work under test, with the builder finished. Do not check out another branch or make a new worktree. Run `git status` and note it. Run `setup` only if the app is not already set up, then build the app.
 3. From the worktree, `orca emulator devices` and pick one. The owner watches in an Orca tab, without asking for it, and no separate window:
    - Android that is not booted: start it windowless first, `"$ANDROID_HOME/emulator/emulator" -avd <name> -no-window` in the background.
