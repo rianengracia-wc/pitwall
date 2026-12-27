@@ -8,7 +8,10 @@ const flags = /(?:\s+-\S+(?:[ =](?!(?:pr|merge|api)\b)[^\s;&|-][^\s;&|]*)?)*/.so
 const prMerge = new RegExp(`${start}gh${flags}\\s+pr${flags}\\s+merge\\b(?![^;&|\\n]*--help)`);
 const apiCall = new RegExp(`${start}gh${flags}\\s+api\\b[^;&|\\n]*`, "g");
 // Local merges (vcs: local). merge-base, merge-tree and --abort change nothing that needs a merger.
-const gitMerge = new RegExp(`${start}git${flags}\\s+merge(?![-\\w])(?![^;&|\\n]*--(?:help|abort)\\b)`);
+// shortcut: cherry-pick, rebase, reset or `fetch . a:b` get through, and a repo with no remote has no branch protection behind this.
+const gitMerge = new RegExp(
+  `${start}git${flags}\\s+(?:merge(?![-\\w])(?![^;&|\\n]*\\s--(?:help|abort)(?![-\\w]))|pull${flags}\\s+\\.(?=\\s))`,
+);
 
 // Drop heredoc bodies and quoted sentences, so text that only mentions a merge is not read as one.
 const code = (command) =>

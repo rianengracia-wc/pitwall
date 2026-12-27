@@ -21,6 +21,10 @@ const run = (command, cwd, projectDir = "") =>
 
 const merges = [
   "git merge --no-ff abc123",
+  "git merge fix--help-text",
+  "git merge feat/--abort-button",
+  "git pull . feat/x",
+  "git -C /repo pull . feat/x",
   "git -C /repo merge feat/x",
   "cd /repo && rtk git merge feat/x",
   "gh pr merge 5 --squash",
@@ -62,6 +66,8 @@ test("leaves other commands alone", () => {
     "git merge-base --is-ancestor HEAD develop",
     "git merge-tree --write-tree develop feat/x",
     "git merge --abort",
+    "git pull --ff-only",
+    "git pull origin develop",
     "git log --merges",
     'git commit -m "docs: gh pr merge rules"',
     'git commit -m "fix: guard; gh pr merge rule"',
