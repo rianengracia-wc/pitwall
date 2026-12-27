@@ -26,7 +26,8 @@ Connects a repo that already exists. It does not create repos. Read and report f
    `ci_failed`, `review`, `review_comment`, `comment`, `pr_merged`, `pr_closed`, each `in=<owner/repo>`.
    A monitor belongs to the bot that created it, and `orca automations edit` cannot change that. Neither `list` nor `show` names the owner, so a monitor with the right name proves nothing. If the bot was created in this run, or its github events do not resolve in `trigger-options`, any existing `<repo> PR monitor` is from an earlier bot: ask the owner to remove it, then recreate it from this bot's chat. If the bot was not just created, leave an existing monitor and ask the owner: keep it, or remove and recreate it.
    Leave out `pr_opened`: the owner chose on 2026-12-14 to drop it, because it costs a run per PR and only creates a tracking item. Say where the monitor runs and where results go.
-5. **Report.** One short message: bot, the settings saved and who merges, monitor created, and anything still waiting on the owner (the Connect card, any missing values). Put it on an item for the repo.
+   Then create `<repo> daily cleanup` as step 1 of `pitwall:manager` says, if the list has none.
+5. **Report.** One short message: bot, the settings saved and who merges, monitor and daily cleanup created, and anything still waiting on the owner (the Connect card, any missing values). Put it on an item for the repo.
 
 ## Limits
 
