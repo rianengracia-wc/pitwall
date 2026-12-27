@@ -79,10 +79,10 @@ A worker reports what the owner told it directly. Record it on the item. If it c
 
 ## Cleaning up
 
-After a PR of ours merges, remove its task's workspace so idle ones do not pile up. Only the path recorded on that PR's item as `workspace:`; no item or no record means remove nothing. All of these first:
+After a PR of ours merges, remove its task's workspace so idle ones do not pile up. Only a workspace this item's workers ran in: the `workspace:` recorded on the item, or else the workspace of the item's own dispatches in `orca orchestration worker-list`. No item, or neither one, means remove nothing. All of these first:
 
 - GitHub says the PR is `MERGED`.
-- No worker terminal there is `active` (`orca orchestration worker-list --terminal-state active`; a finished, reclaimable one does not block), and `orca worktree ps` shows no open agent or terminal there, which could be the owner's.
+- No worker there is still working. Finished workers you started stay open in a new workspace: release each (`orca orchestration worker-release --dispatch <id>`). If a release is refused, or `orca worktree ps` still shows an agent or terminal there, it may be the owner's: keep the workspace.
 - `git status --porcelain --ignored` there shows nothing but dependency and build folders. An `.env` file, local data or screenshots mean keep it.
 - Its `HEAD` is the PR's head commit or an ancestor of it (`git merge-base --is-ancestor HEAD <headRefOid>`).
 
