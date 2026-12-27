@@ -28,6 +28,7 @@ Report back with: PR link, the "Done when" result with its output, check results
 
 - Fix and rerun until "Done when" passes, up to the attempt limit. An attempt is one fix and rerun, counted apart from the manager's CI fix rounds. Never weaken or edit the check; if it is wrong or cannot pass, ask.
 - Out of attempts: stop, open no PR, report what still fails.
+- If something local that the task needs isn't running, start it and say so in the report. Ask first before installing or updating anything, deleting data, changing shared settings, or using anything that isn't on this machine.
 - Bug: reproduce it before fixing, in the running app where possible, and keep the failing output. Passing unit tests alone is not proof. If you cannot reproduce it, say so and do not claim it fixed.
 - PR body: under 40 lines, with Why, What changed, What could break, How it was checked. The project's own `pr` skill or PR template wins.
 
