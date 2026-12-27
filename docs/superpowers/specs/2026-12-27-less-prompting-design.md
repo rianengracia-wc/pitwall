@@ -15,7 +15,7 @@ A second reviewer on work projects (Claude review already does it), merge rights
 
 **1. Review comments.** Found on a work repo: Claude review is posted as a general PR comment, under a person's account, marked `<!-- claude-review -->`. The monitor watches only reviews and line comments.
 - Add the `github.comment` event to the monitor.
-- Trust by repo access, no names to configure: the owner, anyone with write access, and review apps. Others go to the owner.
+- Trust by repo access, no names to configure: the owner and anyone with write access. Other bots are not trusted (they can repeat a stranger's text) unless listed in `review_apps`. Others go to the owner.
 - From a trusted commenter, a clear change request is fixed without asking. A question goes to the owner; a "maybe later" is reported, not done.
 - Outside the approved plan, or `max_fix_rounds` reached: tell the owner. Report what changed and whose comment caused it.
 - On `merger: manager`, a "Request changes" blocks the merge until that reviewer clears it.
