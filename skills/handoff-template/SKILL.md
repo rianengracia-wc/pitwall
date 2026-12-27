@@ -13,18 +13,28 @@ A worker sees only its spec. Make it self-contained.
 Ticket: <key> — <title>
 Goal: <the behavior to deliver, in a sentence or two>
 Acceptance criteria: <from the ticket, copied here>
+Done when: <a command and its expected output, or a result you can observe; not just "tests pass">
+Attempts: <max_fix_rounds from the manifest, 5 if unset>
 Scope: <what you may edit, and what you must not touch>
 Setup: <command from the manifest>
 Tests: <command from the manifest>
 Process: <direct | full>  (full means commit a spec and plan first)
 Evidence of done: <which checks pass, which PR is open>
 If unclear: ask the coordinator; do not guess.
-Report back with: PR link, check results (passed / failed / not run, and why), open blockers.
+Report back with: PR link, the "Done when" result with its output, check results (passed / failed / not run, and why), open blockers.
 ```
+
+## Worker rules (copy into every builder and fix-worker spec, not QA)
+
+- Fix and rerun until "Done when" passes, up to the attempt limit. An attempt is one fix and rerun, counted apart from the manager's CI fix rounds. Never weaken or edit the check; if it is wrong or cannot pass, ask.
+- Out of attempts: stop, open no PR, report what still fails.
+- Bug: reproduce it before fixing, in the running app where possible, and keep the failing output. Passing unit tests alone is not proof. If you cannot reproduce it, say so and do not claim it fixed.
+- PR body: under 40 lines, with Why, What changed, What could break, How it was checked. The project's own `pr` skill or PR template wins.
 
 ## Report (worker to manager)
 
 - PR link.
+- "Done when": `passed` or `failed`, with the output. For a bug, the failing then the passing output.
 - Each check: `passed`, `failed` or `not run` with the reason. Never claim a check you did not run.
 - Anything surprising about the repo: add it as one file in `.workflow/learnings/`, in its own commit, named `<date>-<ticket>-<slug>.md`. If the source file is plainly wrong (a bad command in AGENTS.md), fix that file instead.
 - Blockers, in one line each.
