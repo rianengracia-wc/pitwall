@@ -9,7 +9,8 @@ Connects a repo that already exists. It does not create repos. Read and report f
 
 ## Steps
 
-1. **Check the ground.** Needs both, else stop and tell the owner the one thing missing:
+1. **Check the ground.** A project is local (`vcs: local`) when its repo has no remote or the owner asks for it. Then skip `gh repo view`, the GitHub connector and the PR monitor (step 4 creates only the daily cleanup); the folder must be a git repo with a commit, added to Orca.
+   Otherwise needs both, else stop and tell the owner the one thing missing:
    - the repo is readable: `gh repo view <owner/repo>`
    - it is an Orca project: `orca repo list`
 2. **Bot.** `orca bot list`. If this project already has its manager bot, do not propose another; run `orca automations trigger-options --bot '<repo> bot'`, and if it reports no GitHub connector, go straight to **Hand off** below, otherwise skip to step 3. Otherwise propose one, one bot per project:

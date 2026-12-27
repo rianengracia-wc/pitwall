@@ -20,6 +20,9 @@ const run = (command, cwd, projectDir = "") =>
   }).status;
 
 const merges = [
+  "git merge --no-ff abc123",
+  "git -C /repo merge feat/x",
+  "cd /repo && rtk git merge feat/x",
   "gh pr merge 5 --squash",
   "cd repo && gh pr merge 5",
   "rtk gh -R o/r pr merge 5",
@@ -56,7 +59,10 @@ test("leaves other commands alone", () => {
   const dir = folder("merger: owner\n");
   for (const command of [
     "gh pr view 5",
-    "git merge develop",
+    "git merge-base --is-ancestor HEAD develop",
+    "git merge-tree --write-tree develop feat/x",
+    "git merge --abort",
+    "git log --merges",
     'git commit -m "docs: gh pr merge rules"',
     'git commit -m "fix: guard; gh pr merge rule"',
     'gh pr comment 5 --body "Owner, please merge with gh pr merge 5"',

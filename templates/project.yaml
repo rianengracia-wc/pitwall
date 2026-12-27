@@ -1,6 +1,6 @@
 # Pitwall settings for one project. The manager bot keeps this as project.yaml in its own folder,
 # not in the project's repo. To change a value, ask the bot.
-vcs: github                # github | gitlab (needs pitwall:vcs-<name>)
+vcs: github                # github | local (no remote) | gitlab (needs pitwall:vcs-<name>)
 tracker: jira              # jira | linear (needs pitwall:tracker-<name>)
 tracker_key: <KEY>         # e.g. the Jira project key
 tracker_states:

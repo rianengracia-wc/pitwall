@@ -3,10 +3,12 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 // shortcut: reads the command as text, so `bash -c`, scripts and other tools get through; branch protection is the real lock.
-const start = /(?:^|[;&|(){}\n`!]|\b(?:then|do|else|command|env|exec|time|xargs|rtk|proxy)\s)\s*(?:\w+=\S*\s+)*(?:\S*\/)?gh/.source;
+const start = /(?:^|[;&|(){}\n`!]|\b(?:then|do|else|command|env|exec|time|xargs|rtk|proxy)\s)\s*(?:\w+=\S*\s+)*(?:\S*\/)?/.source;
 const flags = /(?:\s+-\S+(?:[ =](?!(?:pr|merge|api)\b)[^\s;&|-][^\s;&|]*)?)*/.source;
-const prMerge = new RegExp(`${start}${flags}\\s+pr${flags}\\s+merge\\b(?![^;&|\\n]*--help)`);
-const apiCall = new RegExp(`${start}${flags}\\s+api\\b[^;&|\\n]*`, "g");
+const prMerge = new RegExp(`${start}gh${flags}\\s+pr${flags}\\s+merge\\b(?![^;&|\\n]*--help)`);
+const apiCall = new RegExp(`${start}gh${flags}\\s+api\\b[^;&|\\n]*`, "g");
+// Local merges (vcs: local). merge-base, merge-tree and --abort change nothing that needs a merger.
+const gitMerge = new RegExp(`${start}git${flags}\\s+merge(?![-\\w])(?![^;&|\\n]*--(?:help|abort)\\b)`);
 
 // Drop heredoc bodies and quoted sentences, so text that only mentions a merge is not read as one.
 const code = (command) =>
@@ -17,7 +19,7 @@ const code = (command) =>
 
 const merges = (command) => {
   const text = code(command);
-  if (prMerge.test(text)) return true;
+  if (prMerge.test(text) || gitMerge.test(text)) return true;
   return (text.match(apiCall) ?? []).some(
     (call) =>
       (/pulls\/[^/\s]+\/merge\b/.test(call) && /(?:-X|--method)\s*=?\s*PUT\b/i.test(call)) ||
