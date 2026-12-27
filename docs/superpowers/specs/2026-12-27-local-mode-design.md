@@ -1,6 +1,6 @@
 # Local mode
 
-Status: proposed, waiting for the owner's approval.
+Status: approved by the owner.
 
 ## Intent
 
@@ -28,7 +28,7 @@ Anti-goal: a merge that disturbs the owner's unsaved work.
 
 **Merging.** `merger: owner`: the bot says which branch is ready and the owner merges it. `merger: manager`: the existing Merging conditions apply. A fix worker first merges `base_branch` into the task branch if it has moved (tests, QA and review then start over). The bot merges only if the main folder is on `base_branch` with a clean `git status`, using `git merge --no-ff <reviewed sha>`. Otherwise it asks the owner. `others` is not offered in local mode.
 
-**Events.** There is no PR monitor. The bot continues when its workers report. After its own merge it does the after-merge steps itself (close the item, release workers, check other branches for conflicts, start dependent tasks). Under `merger: owner`, it notices a merge when the owner says so or on the daily run, by `git merge-base --is-ancestor <sha> <base_branch>`. A squash merge by the owner is not detected; the owner has to say it.
+**Events.** There is no PR monitor. The bot continues when its workers report. After its own merge it does the after-merge steps itself (close the item, release workers, check other branches for conflicts, start dependent tasks). Under `merger: owner`, it notices a merge when the owner says so or on the daily run, by ancestry, or by `git merge-tree` showing the branch adds nothing to `base_branch`, which also catches a squash.
 
 **Cleanup.** Same rules, with "merged" meaning the SHA is in `base_branch`, and the three days counted from a `merged: <date>` comment on the item.
 
