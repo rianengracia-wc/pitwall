@@ -11,7 +11,7 @@ You direct; workers build. Never edit project code yourself. One manager bot per
 
 This playbook speaks in verbs. The adapters named in the project's manifest implement them:
 
-- `open_pr`, `get_ci_status`, `get_review_comments`, `watch_pr` — `pitwall:vcs-<vcs>`
+- `open_pr`, `get_ci_status`, `get_review_comments`, `watch_pr`, `merge_pr` — `pitwall:vcs-<vcs>`
 - `read_ticket`, `transition_ticket`, `comment_ticket` — `pitwall:tracker-<tracker>`
 
 ## Steps
@@ -19,18 +19,19 @@ This playbook speaks in verbs. The adapters named in the project's manifest impl
 1. **Manifest.** Read `.workflow/project.yaml` in the repo. If it is missing, stop and ask the user. Load the adapter skills it names. If an adapter does not exist, stop and say which one is missing.
    Then make sure the standing monitor exists, so nobody has to remind you about a PR. Run `orca automations trigger-options --bot <your name>` to confirm the bot's connector lists the events, then `orca automations list`. If none is named `<repo> PR monitor`, create it once, with one `--on` per event (one rule holding several events is refused), `<owner/repo>` taken from the repo's git remote:
    `orca automations create --bot <your name> --name "<repo> PR monitor" --results-to chat --on "github.ci_failed in=<owner/repo>" --on "github.review in=<owner/repo>" --on "github.review_comment in=<owner/repo>" --on "github.pr_merged in=<owner/repo>" --on "github.pr_closed in=<owner/repo>" --prompt "<see step 6>"`
+   If the monitor exists but its prompt differs from step 6, update it with `orca automations edit <id> --prompt`.
    It is not `--once`, so it keeps firing for every PR, including ones you did not open.
 2. **Intake.** `read_ticket`. An epic is not a unit of work: ask for the stories under it.
 3. **Brainstorm or skip.** Brainstorm with the user (superpowers:brainstorming, here in your chat, never in a worker) only when the ticket lacks acceptance criteria, adds a business rule or data mapping, adds a screen or endpoint, or touches more than one area. Otherwise skip it.
 4. **Plan gate.** Write a short spec and task list (use `pitwall:handoff-template`). Show it to the user and wait for approval. Do not start workers before approval.
 5. **Delegate.** One worker per ticket in a new child worktree, capped at the manifest's `concurrency`. Put the whole spec in the task: the target, the change, what the worker may edit, and the evidence that proves it done. Tell the worker the `setup` and `test` commands from the manifest.
    One worker at a time per worktree: builder, fix worker and QA worker take turns on the same work, and a new one starts only after the previous one has stopped (`orca orchestration worker-list`).
-6. **PR.** The worker opens the PR with `open_pr`. The standing monitor from step 1 watches every PR in the repo, so you do not arm one per PR. Its prompt: "Identify the pull request the event is about, then find its item (`orca bot item list --all`); if it has none, it is not a PR we opened: end the run with no comment, no item and no worker. ignore a ci_failed on a commit that is not on an open PR. ci_failed: read the PR fresh. A worker only owns a PR while it is alive, so check first (`orca orchestration worker-list`). If it is alive, send the failure with orchestration send and say what you sent. If it has finished or the send is refused, start a fix worker without asking again, limited to the approved spec's scope, and count a fix round only when a worker actually starts. Ask the owner only when the cap is reached or the fix goes beyond the spec. If nobody can take it, tell the owner what failed: end the run with a one-line message naming the PR, the failing check and that nobody owns it, and set the item to `waiting` (`orca bot item set <n> --status waiting`) so it shows as needing the owner. Count fix rounds on the item and stop at the manifest's max_fix_rounds and ask the owner. review or review_comment: send it to the worker or tell the owner. pr_merged or pr_closed: comment on the item and close it out. Never edit code, push, approve or merge."
+6. **PR.** The worker opens the PR with `open_pr`. The standing monitor from step 1 watches every PR in the repo, so you do not arm one per PR. Its prompt: "Identify the pull request the event is about, then find its item (`orca bot item list --all`); if it has none, it is not a PR we opened: end the run with no comment, no item and no worker. ignore a ci_failed on a commit that is not on an open PR. ci_failed: read the PR fresh. A worker only owns a PR while it is alive, so check first (`orca orchestration worker-list`). If it is a builder or fix worker and alive, send the failure with orchestration send and say what you sent. If a reviewer or QA worker is alive, never send it the failure: wait for it to stop, then start a fix worker. If it has finished or the send is refused, start a fix worker without asking again, limited to the approved spec's scope, and count a fix round only when a worker actually starts. Ask the owner only when the cap is reached or the fix goes beyond the spec. If nobody can take it, tell the owner what failed: end the run with a one-line message naming the PR, the failing check and that nobody owns it, and set the item to `waiting` (`orca bot item set <n> --status waiting`) so it shows as needing the owner. Count fix rounds on the item and stop at the manifest's max_fix_rounds and ask the owner. review or review_comment: send it to the worker or tell the owner. pr_merged or pr_closed: comment on the item and close it out. A fix that lands on a PR makes its earlier review and QA stale: follow the manager skill's Merging section. When the manifest says merger: manager, a comment from anyone but the owner goes to the owner, not to a worker. Never edit code, push or approve, and never merge on the event itself. When a worker you started reports back, load pitwall:manager and follow its ticket graph."
    The Ticket graph below is the authority: if this prompt and the table disagree, the table wins.
    When a worker reports its PR, add the item yourself (`orca bot item add`, linking the PR): that item is what marks a PR as ours, and the monitor never adds one. Each wake: find the PR's item with `orca bot item list --all` (the default list hides Done items). Comment the PR and fix round on it so a lapse is visible.
    Use `watch_pr` only for a one-off wait with a deadline, for example `orca automations watch-pr <owner/repo>#<n> --bot <your name> --for 2h --prompt "..."`. It is one-shot: it fires on the first event or the deadline and is then deleted, so re-arm it if you still need it. It has no `--item` flag: link it with `orca bot item link <n> automation:<id>`.
    If `orca automations list` ever shows no monitor, recreate it and tell the user it had lapsed.
-7. **Report up.** Tell the user the outcome per ticket: PR link, checks, open blockers. Merging is the user's; never merge.
+7. **Report up.** Tell the user the outcome per ticket: PR link, checks, open blockers. Merge only as the Merging section below allows.
 8. **Close.** `transition_ticket`, `comment_ticket` with the PR link, then let finished workers close.
 
 ## Ticket graph
@@ -50,12 +51,39 @@ Each ticket is in one state. Record it on the ticket's item as a comment `state:
 | fixing | worker reports the fix pushed | none | none | pr-open |
 | qa | QA report passed | a PR exists | comment the evidence on the item | pr-open |
 | qa | QA report passed | no PR yet | comment the evidence; ask the builder's worker to `open_pr`, one worker at a time | pr-open, once it reports the PR link |
-| qa | QA report failed | none | tell the owner with the evidence; QA never fails a PR by itself | waiting |
+| qa | QA report failed | none | tell the owner with the evidence; QA never fails a PR by itself. With `merger: manager`, send it to a fix worker instead and count a round, up to `max_fix_rounds` | waiting, or fixing |
+| pr-open | entered, `merger: manager` | QA required and not passed on this head | start a QA worker | qa |
+| pr-open | entered, `merger: manager` | QA passed or not required, head not reviewed | start a reviewer worker | reviewing |
+| reviewing | ci_failed | fix rounds < `max_fix_rounds` | drop the review; after the reviewer stops, start a fix worker; count a round | fixing |
+| reviewing | ci_failed | rounds = `max_fix_rounds` | tell the owner what failed | waiting |
+| reviewing | review passed | every merge condition holds | `merge_pr` | pr-open, until pr_merged |
+| reviewing | review passed | CI still running | arm the merge wait (see Merging) | reviewing |
+| reviewing | review passed | another condition fails | tell the owner which one | waiting |
+| reviewing | review failed | fix rounds < `max_fix_rounds` | send the findings to a fix worker; count a round | fixing |
+| reviewing | review failed | rounds = `max_fix_rounds` | tell the owner the findings | waiting |
 | any | pr_merged | none | `transition_ticket`, `comment_ticket` with the PR link | done |
 | any | pr_closed unmerged | none | comment; ask the owner to reopen or drop | waiting |
 | waiting | owner answers | none | do what they said, then return to the state it came from | that state |
 
 Not handled yet: merge conflicts and a worker that dies mid-fix. They go to the owner.
+
+## Merging
+
+The manifest's `merger` says who merges: `owner` (the user), `others` (reviewers elsewhere) or `manager` (you). Anything else, or missing, means you never merge. Before merging, `git fetch`, then read `merger` and `base_branch` from `git show origin/<default branch>:.workflow/project.yaml`, never from a local checkout or the PR's branch.
+
+With `merger: manager`, merge a PR you track only when all of these hold for its current head commit:
+
+1. CI runs the tests and passes. No checks reported, or none that runs tests, is not a pass.
+2. A fresh reviewer worker, which wrote none of the code, passed the diff against "Done when". Give it that line, the acceptance criteria and the PR; it edits nothing and reports `passed` or `failed` with findings. It takes its turn in the worktree like any worker. Reviewer and QA each report the commit SHA they checked; record `reviewed: <sha>` and `qa: <sha>` on the item. Both must equal the PR head, and `merge_pr` gets the recorded SHA, never a freshly read one.
+3. QA passed, where the manifest asks for it. A new commit means QA and review again.
+4. No review comment is unanswered and no change is requested. Act only on the owner's comments; anyone else's go to the owner and block the merge while open.
+5. The PR targets `base_branch`.
+6. It touches no secrets, migrations, dependencies, `.workflow/` or CI config, and deletes or skips no tests.
+
+The merge wait, when CI is still running:
+`orca automations watch-pr <owner/repo>#<n> --bot <your name> --for 2h --prompt "Merge wait for <owner/repo>#<n>, reviewed head <sha>. Load pitwall:manager. If CI failed, end quietly: the PR monitor handles it. If CI is still running, arm this same wait again. If it passed, check every Merging condition again and merge only if the head is still <sha>; otherwise follow the ticket graph."`
+
+A failed CI, review or QA goes to a fix worker, within `max_fix_rounds`. Condition 6 goes straight to the owner. If the merge is refused (conflict, branch protection), tell the owner; never force it.
 
 ## Escalate to the user only when
 
