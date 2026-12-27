@@ -1,4 +1,7 @@
-# Copy to <repo>/.workflow/project.yaml and fill in.
+# Pitwall settings for this repo (.workflow/project.yaml).
+# Pitwall is a Claude Code plugin where a manager bot hands tasks to AI worker agents in Orca.
+# The bot reads this file to know how to set up, test, open PRs and whether it may merge.
+# It does not affect how the app builds or runs.
 vcs: github                # github | gitlab (needs pitwall:vcs-<name>)
 tracker: jira              # jira | linear (needs pitwall:tracker-<name>)
 tracker_key: <KEY>         # e.g. the Jira project key
