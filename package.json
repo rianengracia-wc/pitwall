@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "validate": "tsx scripts/validate.ts",
+    "validate": "tsx scripts/validate.ts && node --test hooks/merge-guard.test.mjs",
     "board": "npm --prefix office run build && tsx office/server.ts"
   },
   "devDependencies": {

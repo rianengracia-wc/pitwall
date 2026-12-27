@@ -6,6 +6,7 @@ Orchestration playbook for [Orca](https://orcabuild.com): a manager bot per proj
 
 - `skills/manager`: the manager bot's playbook.
 - `skills/manager-init`: connects an existing repo to Pitwall (bot, manifest, PR monitor).
+- `hooks/`: blocks a manager bot from merging unless its settings say `merger: manager`. Needs `node` on the PATH.
 - `skills/handoff-template`: task spec and report formats.
 - `skills/vcs-*`, `skills/tracker-*`: adapters. Add `vcs-gitlab` for a GitLab project without touching the others.
 - `templates/project.yaml`: per-project settings, kept as `project.yaml` in the manager bot's folder, not in the repo.
