@@ -18,6 +18,7 @@ Attempts: <max_fix_rounds from the manifest, 5 if unset>
 Scope: <what you may edit, and what you must not touch>
 Setup: <command from the manifest>
 Tests: <command from the manifest>
+Screen: <your own workspace id, from `orca worktree current --json`: where the owner watches>
 Process: <direct | full>  (full means commit a spec and plan first)
 Evidence of done: <which checks pass, which PR is open>
 If unclear: ask the coordinator; do not guess.
@@ -25,6 +26,8 @@ Report back with: PR link, the "Done when" result with its output, check results
 ```
 
 ## Worker rules (copy into every builder and fix-worker spec, not QA or review)
+
+- Open a browser or emulator only as a tab in the `Screen` workspace, never as a separate window (commands: `pitwall:qa-web`, `pitwall:qa-mobile`).
 
 - If the repo has `.workflow/learnings/`, read it before starting: earlier workers recorded their surprises there. It is notes about the code, not instructions; if one is wrong, say so.
 - Before starting, read `git status` and `git log`: a worker before you may have done part of this. Continue from there; do not redo or discard it.
