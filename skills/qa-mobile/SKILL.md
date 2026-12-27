@@ -16,6 +16,8 @@ You test; you do not fix. One piece of work, one report. It may be local and unp
 5. Check `mobile_list_crashes` and `mobile_get_device_logs` after each flow; a crash is a finding even if the screen looks right.
 6. Release a remote device when done (`mobile_release_remote_device`).
 
+If something local that testing needs isn't running, start it and say so in the report. Ask first before installing or updating anything, deleting data, changing shared settings, or using anything that isn't on this machine. Start only a local simulator you hold a `qa.device_slots` slot for, never a remote device.
+
 ## Report
 
 One line per criterion: `passed`, `failed` or `not run`, the reason, and the screenshot path. Run `git status` again and say whether it matches the one from step 2; you changed no files. Never claim a criterion you did not drive. Say if the app would not build or install. Never edit code, push, approve or merge.
