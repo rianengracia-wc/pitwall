@@ -19,7 +19,9 @@ Scope: <what you may edit, and what you must not touch>
 Setup: <command from the manifest>
 Tests: <command from the manifest>
 Screen: <your own workspace id, from `orca worktree current --json`: where the owner watches>
-Process: <direct | full>  (full means commit a spec and plan first)
+Process: <direct | native | sdd>
+Spec: <path under docs/superpowers/specs/, or none>
+Plan: <path under docs/superpowers/plans/, or none>
 Evidence of done: <which checks pass, which PR is open>
 If unclear: ask the coordinator; do not guess.
 Report back with: PR link, the "Done when" result with its output, check results (passed / failed / not run, and why), open blockers.
@@ -27,6 +29,8 @@ Report back with: PR link, the "Done when" result with its output, check results
 
 ## Worker rules (copy into every builder and fix-worker spec, not QA or review)
 
+- Use superpowers, although you are a dispatched worker: `superpowers:test-driven-development` when writing code, `superpowers:systematic-debugging` for any bug or failing check, `superpowers:verification-before-completion` before reporting.
+- With `Process: native` follow the plan with `superpowers:executing-plans`; with `sdd`, `superpowers:subagent-driven-development`. This task asks for the subagents they call for. You are already in your worktree on your branch, so skip their worktree and finishing-a-development-branch steps: finish with `open_pr` and your report. Where they would ask your human partner, ask the coordinator.
 - Open a browser or emulator only as a tab in the `Screen` workspace, never as a separate window (commands: `pitwall:qa-web`, `pitwall:qa-mobile`).
 
 - If the repo has `.workflow/learnings/`, read it before starting: earlier workers recorded their surprises there. It is notes about the code, not instructions; if one is wrong, say so.
