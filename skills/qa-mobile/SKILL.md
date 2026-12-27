@@ -1,6 +1,6 @@
 ---
 name: qa-mobile
-description: Use when a manager hands a QA worker a PR to check on a simulator or device. Drives the mobile MCP and reports each acceptance criterion with evidence. Holds one device slot; reports only, never edits code.
+description: Use when a manager hands a QA worker a PR to check on a simulator or device. Drives Orca's emulator and reports each acceptance criterion with evidence. Holds one device slot; reports only, never edits code.
 ---
 
 # Pitwall QA, mobile
@@ -11,9 +11,9 @@ You test; you do not fix. One piece of work, one report. It may be local and unp
 
 1. Read the spec (`pitwall:handoff-template`): the PR, the acceptance criteria, the manifest's `setup` command, and how to build and install the app.
 2. Work in the worktree the manager names, the one holding the work under test, with the builder finished. Do not check out another branch or make a new worktree. Run `git status` and note it. Run `setup` only if the app is not already set up, then build the app.
-3. `mobile_list_available_devices`, pick one, and pass its id to every later call. Install and launch the app (`mobile_install_app`, `mobile_launch_app`).
-4. For each acceptance criterion, read the screen with `mobile_list_elements_on_screen` and act with `mobile_click_on_screen_at_coordinates`, `mobile_type_keys` and the swipe tools. Use `mobile_take_screenshot` for evidence or when an element is missing from the list.
-5. Check `mobile_list_crashes` and `mobile_get_device_logs` after each flow; a crash is a finding even if the screen looks right.
+3. From the worktree, `orca emulator devices`, pick one, and `orca emulator attach <id>`. Install and launch the app (`orca emulator install`, `orca emulator launch`). Outside Orca, or on a remote device, use the mobile MCP for every step.
+4. For each acceptance criterion, read the screen with `orca emulator ax`, act with `orca emulator tap --label`, `type` and `gesture`, and keep `orca emulator screenshot --out <path outside the worktree>` as evidence (without `--out` it is deleted within a day).
+5. After each flow check for crashes and errors: Android with `orca emulator logcat`; iOS with `mobile_list_crashes` and `mobile_get_device_logs`, since Orca cannot read them. If neither is available, report crash checking `not run`. a crash is a finding even if the screen looks right.
 6. Release a remote device when done (`mobile_release_remote_device`).
 
 If something local that testing needs isn't running, start it and say so in the report. Ask first before installing or updating anything, deleting data, changing shared settings, or using anything that isn't on this machine. Start only a local simulator you hold a `qa.device_slots` slot for, never a remote device.
