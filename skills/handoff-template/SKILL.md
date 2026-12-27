@@ -24,7 +24,7 @@ If unclear: ask the coordinator; do not guess.
 Report back with: PR link, the "Done when" result with its output, check results (passed / failed / not run, and why), open blockers.
 ```
 
-## Worker rules (copy into every builder and fix-worker spec, not QA)
+## Worker rules (copy into every builder and fix-worker spec, not QA or review)
 
 - Fix and rerun until "Done when" passes, up to the attempt limit. An attempt is one fix and rerun, counted apart from the manager's CI fix rounds. Never weaken or edit the check; if it is wrong or cannot pass, ask.
 - Out of attempts: stop, open no PR, report what still fails.

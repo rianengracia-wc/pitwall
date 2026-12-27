@@ -7,4 +7,4 @@ This repo is the plugin, not a project. It is skills and a manifest template. Th
 - PRs target `develop`; `main` is for releases. Commit messages start `docs:`, `feat:` or `fix:`.
 - The plugin is read from this folder, so edits are live after `/reload-plugins` in each running session. Sessions that were already running keep the old text.
 - A skill change cannot be unit tested. Run it on a sandbox repo (`pitwall-sandbox*`) and say in the PR what you did not run.
-- Playbook rules, such as never merging and one worker at a time per worktree, belong in `skills/manager/SKILL.md`. Do not duplicate them elsewhere.
+- Playbook rules, such as when to merge and one worker at a time per worktree, belong in `skills/manager/SKILL.md`. Do not duplicate them elsewhere.
