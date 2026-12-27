@@ -67,7 +67,17 @@ Each ticket is in one state. Record it on the ticket's item as a comment `state:
 | any | pr_closed unmerged | none | comment; ask the owner to reopen or drop | waiting |
 | waiting | owner answers | none | do what they said, then return to the state it came from | that state |
 
-Not handled yet: merge conflicts and a worker that dies mid-fix. They go to the owner.
+Not handled yet: merge conflicts. They go to the owner.
+
+## A worker that stops
+
+Orca wakes you with an `escalation` carrying a `stopReason` when a worker stops without reporting done. The ticket's state does not change.
+
+- `exited` (the process is confirmed gone) and not closed by the user: restart it yourself on the same task, in the same worktree (`orca orchestration worker-start --task <task_id> --retry-of <dispatch_id>`; details: `orca skills get orchestration --full`, recovery). Then send the new worker the old one's progress note. Record `restart <n>` on the item. At `max_fix_rounds` restarts, or if Orca refuses the retry, tell the owner and set `waiting`.
+- `lost` or `unverifiable`: the old worker may still be running, so never start a second one. Tell the owner.
+- Closed by the user: leave it, unless they ask.
+- Any other stop reason: steer it with `send`, or tell the owner.
+- It failed the same way twice: restarting will not help. Tell the owner why.
 
 ## Review comments
 
