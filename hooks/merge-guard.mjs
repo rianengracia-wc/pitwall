@@ -2,24 +2,50 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-// shortcut: matches the usual `gh` commands at the start of a command; other routes get through, branch protection is the real lock.
-const gh = /(?:^|[;&|(\n])\s*(?:\w+=\S*\s+)*(?:rtk\s+(?:proxy\s+)?)?gh\s+/.source;
-const merge = new RegExp(
-  `${gh}(?:[^;&|\\n]*\\bpr\\s+merge\\b|api\\b[^;&|\\n]*(?:pulls/[^/\\s]+/merge\\b|mergePullRequest))`,
-);
+// shortcut: reads the command as text, so `bash -c`, scripts and other tools get through; branch protection is the real lock.
+const start = /(?:^|[;&|(){}\n`!]|\b(?:then|do|else|command|env|exec|time|xargs|rtk|proxy)\s)\s*(?:\w+=\S*\s+)*(?:\S*\/)?gh/.source;
+const flags = /(?:\s+-\S+(?:[ =](?!(?:pr|merge|api)\b)[^\s;&|-][^\s;&|]*)?)*/.source;
+const prMerge = new RegExp(`${start}${flags}\\s+pr${flags}\\s+merge\\b(?![^;&|\\n]*--help)`);
+const apiCall = new RegExp(`${start}${flags}\\s+api\\b[^;&|\\n]*`, "g");
+
+// Drop heredoc bodies and quoted sentences, so text that only mentions a merge is not read as one.
+const code = (command) =>
+  command
+    .replace(/\\\n/g, " ")
+    .replace(/<<-?\s*["']?(\w+)["']?([^\n]*)\n[\s\S]*?\n\s*\1\b/g, "$2")
+    .replace(/"(?:\\.|[^"\\])*"|'[^']*'/g, (quoted) => (/\s/.test(quoted) ? "Q" : quoted.slice(1, -1)));
+
+const merges = (command) => {
+  const text = code(command);
+  if (prMerge.test(text)) return true;
+  return (text.match(apiCall) ?? []).some(
+    (call) =>
+      (/pulls\/[^/\s]+\/merge\b/.test(call) && /(?:-X|--method)\s*=?\s*PUT\b/i.test(call)) ||
+      (/\bgraphql\b/.test(call) && /mergePullRequest|enablePullRequestAutoMerge/.test(command)),
+  );
+};
 
 const botFolder = (dir) => {
   for (; dir; dir = dirname(dir) === dir ? "" : dirname(dir)) if (existsSync(join(dir, "bot.json"))) return dir;
 };
 
-const { tool_input, cwd } = JSON.parse(readFileSync(0, "utf8"));
-const bot = botFolder(process.env.CLAUDE_PROJECT_DIR) ?? botFolder(cwd);
-
-if (bot && merge.test(tool_input?.command ?? "")) {
-  let merger;
+const read = (path) => {
   try {
-    merger = /^merger:\s*["']?(\w+)/m.exec(readFileSync(join(bot, "project.yaml"), "utf8"))?.[1];
-  } catch {}
+    return readFileSync(path, "utf8");
+  } catch {
+    return "";
+  }
+};
+
+let input = {};
+try {
+  input = JSON.parse(read(0));
+} catch {} // not a tool call we understand: stay out of the way
+
+const bot = botFolder(process.env.CLAUDE_PROJECT_DIR) ?? botFolder(input.cwd);
+
+if (bot && merges(input.tool_input?.command ?? "")) {
+  const merger = /^merger:\s*["']?(\w+)/m.exec(read(join(bot, "project.yaml")))?.[1];
   if (merger !== "manager") {
     console.error(
       `Blocked by pitwall: merger is ${merger ?? "not set"} in this bot's project.yaml, so this bot may not merge. The owner or a reviewer merges.`,
