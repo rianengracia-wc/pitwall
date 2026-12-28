@@ -10,9 +10,9 @@ A worker sees only its spec. Make it self-contained.
 ## Spec (manager to worker)
 
 ```
-Ticket: <key> — <title>
+Ticket: <key> — <title> (one line per ticket the task covers)
 Goal: <the behavior to deliver, in a sentence or two>
-Acceptance criteria: <from the ticket, copied here>
+Acceptance criteria: <from each ticket, copied here>
 Done when: <a command and its expected output, or a result you can observe; not just "tests pass">
 QA checks: <with a `qa` block in the manifest: results seen in a browser or device, kept out of "Done when"; else none>
 Attempts: <max_fix_rounds from the manifest, 5 if unset>
