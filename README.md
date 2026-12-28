@@ -1,6 +1,6 @@
 # pitwall
 
-Orchestration playbook for [Orca](https://orcabuild.com): a manager bot per project directs worker agents, one per ticket. The core is tool-neutral; adapters implement it for each VCS and tracker.
+Orchestration playbook for [Orca](https://orcabuild.com): a manager bot per project directs worker agents, one per pull request. The core is tool-neutral; adapters implement it for each VCS and tracker.
 
 ## Layout
 
