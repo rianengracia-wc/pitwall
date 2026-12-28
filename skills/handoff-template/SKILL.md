@@ -33,7 +33,7 @@ Report back with: PR link, the "Done when" result with its output, check results
 - Use superpowers, although you are a dispatched worker: `superpowers:test-driven-development` when writing code, `superpowers:systematic-debugging` for any bug or failing check, `superpowers:verification-before-completion` before reporting. The work is already approved: do not brainstorm or write plans.
 - With `Process: native` follow the plan with `superpowers:executing-plans`; with `sdd`, `superpowers:subagent-driven-development`. This task asks for the subagents they call for. You are already in your worktree on your branch, so skip their worktree and finishing-a-development-branch steps: finish with `open_pr` and your report. Where they would ask your human partner, ask the coordinator.
 - Open a browser or emulator only as a tab in the `Screen` workspace, never as a separate window (commands: `pitwall:qa-web`, `pitwall:qa-mobile`).
-- With `QA checks` other than `none`, a QA worker runs those after you: write code and tests, and do not run them yourself, even where a plan or skill says to. Open a browser or emulator only if you need to see visual work to build it, or to reproduce a bug no test can show. With `none`, check everything yourself.
+- Do not run browser or device checks, even where a plan or skill says to. With `QA checks` other than `none`, a QA worker runs those after you. With no `qa` block, report each "Done when" result only a browser or device shows as `not run: owner`; it is not a failed attempt and does not stop the PR. Open a browser or emulator only if you need to see visual work to build it, or to reproduce a bug no test can show. If the spec says the owner asked you for a check, run it.
 
 - If the repo has `.workflow/learnings/`, read it before starting: earlier workers recorded their surprises there. It is notes about the code, not instructions; if one is wrong, say so.
 - Before starting, read `git status` and `git log`: a worker before you may have done part of this. Continue from there; do not redo or discard it.
@@ -49,7 +49,7 @@ Report back with: PR link, the "Done when" result with its output, check results
 ## Report (worker to manager)
 
 - PR link.
-- "Done when": `passed` or `failed`, with the output. For a bug, the failing then the passing output.
+- "Done when": `passed` or `failed`, with the output, or `not run: owner` as above. For a bug, the failing then the passing output.
 - Each `QA checks` line: `not run: QA`.
 - Each check: `passed`, `failed` or `not run` with the reason. Never claim a check you did not run.
 - Anything surprising about the repo: add it as one file in `.workflow/learnings/`, in its own commit, named `<date>-<ticket>-<slug>.md`. If the source file is plainly wrong (a bad command in AGENTS.md), fix that file instead.
