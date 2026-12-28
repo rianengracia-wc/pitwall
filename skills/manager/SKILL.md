@@ -37,7 +37,7 @@ With `vcs: local` there is no remote and no PR: read Local mode before step 1. I
    When a worker reports its PR, link it to the ticket's item yourself (add the item with `orca bot item add` if there is none): that item is what marks a PR as ours, and the monitor never adds one. An item with no linked PR is not yet a PR of ours. Each wake: find the PR's item with `orca bot item list --all` (the default list hides Done items). Comment the PR and fix round on it so a lapse is visible.
    Use `watch_pr` only for a one-off wait with a deadline, for example `orca automations watch-pr <owner/repo>#<n> --bot <your name> --for 2h --prompt "..."`. It is one-shot: it fires on the first event or the deadline and is then deleted, so re-arm it if you still need it. It has no `--item` flag: link it with `orca bot item link <n> automation:<id>`.
    If `orca automations list` ever shows no monitor, recreate it and tell the user it had lapsed.
-7. **Report up.** Tell the user the outcome per ticket: PR link, checks, open blockers, and every result still `not run: owner`. Merge only as the Merging section below allows.
+7. **Report up.** Tell the user the outcome per ticket: PR link, checks, open blockers, and every result still `not run: owner` or QA `not checked`. Merge only as the Merging section below allows.
 8. **Close.** `transition_ticket` and `comment_ticket` (PR link) for every ticket the item records, then let finished workers close.
 
 ## Sort first
@@ -68,9 +68,11 @@ Here a ticket is one item; it may cover several tracker tickets, so record their
 | pr-open, qa, reviewing, fixing | review, review_comment, comment | a change request to fix (see Review comments), fix rounds < `max_fix_rounds` | drop a running review or QA; after that worker stops, send it to a fix worker; count a round | fixing |
 | pr-open, qa, reviewing, fixing | review, review_comment, comment | needs the owner, or rounds = `max_fix_rounds` | tell the owner | waiting |
 | waiting | a reviewer who requested changes now approves | none | check every Merging condition again | pr-open |
-| qa | QA report passed | a PR exists | comment the evidence on the item | pr-open |
+| qa | QA report passed (every line `passed`) | a PR exists | comment the evidence on the item | pr-open |
 | qa | QA report passed | no PR yet | comment the evidence; ask the builder's worker to `open_pr`, one worker at a time | pr-open, once it reports the PR link |
 | qa | QA report failed | none | tell the owner with the evidence; QA never fails a PR by itself. With `merger: manager`, or when one of the QA checks failed, send it to a fix worker instead and count a round, up to `max_fix_rounds` | waiting, or fixing |
+| qa | QA report has a `not checked` line, none `failed` | none | comment the evidence; ask the owner to confirm each such line; with no PR yet, ask the builder's worker to `open_pr`, one worker at a time | waiting |
+| waiting | owner confirms every `not checked` line | head still the one QA checked | record `qa: <sha>` | pr-open |
 | pr-open | entered, `merger: manager` | QA required and not passed on this head | start a QA worker | qa |
 | pr-open | entered, `merger: manager` | QA passed or not required, head not reviewed | start a reviewer worker (see Merging condition 2) | reviewing |
 | reviewing | ci_failed | fix rounds < `max_fix_rounds` | drop the review; after the reviewer stops, start a fix worker; count a round | fixing |
@@ -164,7 +166,7 @@ With `merger: manager`, merge a PR you track only when all of these hold for its
 
 1. CI runs the tests and passes. No checks reported, or none that runs tests, is not a pass.
 2. A fresh reviewer worker, which wrote none of the code, passed it against "Done when". Give it that line, the acceptance criteria and the PR (a result marked `not run: owner` is not unmet); it edits nothing and reports `passed` or `failed` with findings. It fails only for a bug, an unmet "Done when" or acceptance criterion, or a serious gap (security, data loss, risky code with no test). Other findings are minor and do not block: list them apart, and you record them on the item and tell the owner. The first review covers the whole diff. If the last review reported on this item `failed`, the next is a re-review: also give it those blocking findings and that review's SHA, and it checks only that each is fixed and what `git diff <that SHA> <head>` changed, by the same bar; a pass counts for the whole head. Review the whole diff again if `base_branch` was merged into the branch or the spec changed since. It takes its turn in the worktree like any worker. Reviewer and QA each report the commit SHA they checked; record `reviewed: <sha> passed|failed` (with the blocking findings if failed) and `qa: <sha>` on the item. Both must equal the PR head, and `merge_pr` gets the recorded SHA, never a freshly read one.
-3. QA passed, where the manifest asks for it. A new commit means QA and review again. With no `qa` block, each `not run: owner` result needs the owner to confirm it, or a check they asked for to pass.
+3. QA passed, where the manifest asks for it. `not checked` is not passed: record no `qa: <sha>` until the owner confirms each such line for that head. A new commit means QA and review again. With no `qa` block, each `not run: owner` result needs the owner to confirm it, or a check they asked for to pass.
 4. Nothing under Review comments is still open, and no reviewer's verdict requests changes.
 5. The PR targets `base_branch`.
 6. It touches no secrets, migrations, dependencies, `.workflow/` or CI config, and deletes or skips no tests.
