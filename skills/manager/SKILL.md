@@ -177,6 +177,8 @@ With `merger: manager`, merge a PR you track only when all of these hold for its
 5. The PR targets `base_branch`.
 6. It touches no secrets, migrations, dependencies, `.workflow/` or CI config, and deletes or skips no tests.
 
+**Reviews are code review only.** Put this in every review and re-review spec, over anything a skill says: read the diff and the code it touches, and judge correctness and test coverage; at most run the tests for the changed code. Do not write or run simulations, fuzz sweeps or stress harnesses. Report a suspected bug as a finding; the fix worker reproduces it with a test. Leave browser and device behaviour to QA or the owner.
+
 The merge wait, when CI is still running:
 `orca automations watch-pr <owner/repo>#<n> --bot <your name> --for 2h --prompt "Merge wait for <owner/repo>#<n>, reviewed head <sha>. Load pitwall:manager. If CI failed, end quietly: the PR monitor handles it. If CI is still running, arm this same wait again. If it passed, check every Merging condition again and merge only if the head is still <sha>; otherwise follow the ticket graph."`
 
