@@ -13,7 +13,7 @@ A worker sees only its spec. Make it self-contained.
 Ticket: <key> — <title> (one line per ticket the task covers)
 Goal: <the behavior to deliver, in a sentence or two>
 Acceptance criteria: <from each ticket, copied here>
-Done when: <a command and its expected output, or a result you can observe; not just "tests pass">
+Done when: <a command and its expected output, or a result you can observe; not just "tests pass"; only the tests for this change, never the full suite>
 QA checks: <with a `qa` block in the manifest: results seen in a browser or device, kept out of "Done when"; else none>
 Attempts: <max_fix_rounds from the manifest, 5 if unset>
 Scope: <what you may edit, and what you must not touch>
@@ -32,6 +32,7 @@ Report back with: PR link, the "Done when" result with its output, check results
 
 - Use superpowers, although you are a dispatched worker: `superpowers:test-driven-development` when writing code, `superpowers:systematic-debugging` for any bug or failing check, `superpowers:verification-before-completion` before reporting. The work is already approved: do not brainstorm or write plans.
 - With `Process: native` follow the plan with `superpowers:executing-plans`; with `sdd`, `superpowers:subagent-driven-development`. This task asks for the subagents they call for. You are already in your worktree on your branch, so skip their worktree and finishing-a-development-branch steps: finish with `open_pr` and your report. Where they would ask your human partner, ask the coordinator.
+- Tests, over anything a skill or plan says (superpowers' "run the whole suite" included; tell your subagents the same): do not run the full suite; it runs once before merge, in CI or by the coordinator. While building, run only the tests for what you are changing. Before `open_pr`, run the affected tests (those of the files you changed and of the code that uses them), plus the project's lint and type check if it has them. After a review, CI or conflict fix, run the affected tests only. Narrow the `Tests` command with its runner's own file or related-test filter; only if it cannot be narrowed, run it whole, once, before `open_pr`, and say so. A docs-only change needs no tests.
 - Open a browser or emulator only as a tab in the `Screen` workspace, never as a separate window (commands: `pitwall:qa-web`, `pitwall:qa-mobile`).
 - Do not run browser or device checks, even where a plan or skill says to. With `QA checks` other than `none`, a QA worker runs those after you. With no `qa` block, report each "Done when" result only a browser or device shows as `not run: owner`; it is not a failed attempt and does not stop the PR. Open a browser or emulator only to reproduce a bug no test can show, or, if you need to see visual work, once after your last task, never per task; that look is not a check and passes nothing. If the spec says the owner asked you for a check, run it.
 
