@@ -15,6 +15,7 @@ Goal: <the behavior to deliver, in a sentence or two>
 Acceptance criteria: <from each ticket, copied here>
 Done when: <a command and its expected output, or a result you can observe; not just "tests pass"; only the tests for this change, never the full suite>
 QA checks: <with a `qa` block in the manifest: results seen in a browser or device, kept out of "Done when"; else none>
+Server: <QA only: the real server, or what stands in for it; which data the real one lacks>
 Attempts: <max_fix_rounds from the manifest, 5 if unset>
 Scope: <what you may edit, and what you must not touch>
 Setup: <command from the manifest>
@@ -48,6 +49,8 @@ Report back with: PR link, the "Done when" result with its output, check results
 - PR body: under 40 lines, with Why, What changed, What could break, How it was checked. The project's own `pr` skill or PR template wins.
 
 ## Report (worker to manager)
+
+The owner reads reports and PR bodies: plain words with a concrete example (made up or generic), no ticket codes or shorthand.
 
 - PR link.
 - "Done when": `passed` or `failed`, with the output, or `not run: owner` as above. For a bug, the failing then the passing output.

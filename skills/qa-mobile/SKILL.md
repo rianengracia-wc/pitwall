@@ -9,7 +9,7 @@ You test; you do not fix. One piece of work, one report. It may be local and unp
 
 ## Steps
 
-1. Read the spec (`pitwall:handoff-template`): the PR, the acceptance criteria, the `QA checks` (report each like a criterion), the manifest's `setup` command, and how to build and install the app.
+1. Read the spec (`pitwall:handoff-template`): the PR, the acceptance criteria, the `QA checks` (report each like a criterion), the `Server`, the manifest's `setup` command, and how to build and install the app.
 2. Work in the worktree the manager names, the one holding the work under test, with the builder finished. Do not check out another branch or make a new worktree. Run `git status` and note it. Run `setup` only if the app is not already set up, then build the app.
 3. From the worktree, `orca emulator devices` and pick one. The owner watches in an Orca tab, without asking for it, and no separate window:
    - Android that is not booted: start it windowless first, `"$ANDROID_HOME/emulator/emulator" -avd <name> -no-window` in the background.
@@ -23,8 +23,14 @@ You test; you do not fix. One piece of work, one report. It may be local and unp
 
 Keep the check light: one screenshot per criterion (each `QA checks` line is one) and no retakes, no pixel diffs, and no patching or instrumenting the app or its libraries. What this cannot show is `not checked`, with the reason.
 
+Run the whole list, even after a line fails, and report once: fixes go out in one batch after your report. On a recheck, the list is only the lines that failed.
+
+Use the spec's `Server`; a real server named there needs no further ask. On it, place no real order, send no real message and do nothing destructive. A line that needs that, or data the server lacks with no stand-in in the spec, is `not checked`.
+
 If something local that testing needs isn't running, start it and say so in the report. Ask first before installing or updating anything, deleting data, changing shared settings, or using anything that isn't on this machine. Start only a local simulator you hold a `qa.device_slots` slot for, never a remote device.
 
 ## Report
+
+The owner reads it: plain words with a concrete example (made up or generic) of what you saw, no ticket codes or shorthand.
 
 One line per criterion: `passed`, `failed`, `not run` or `not checked`, the reason, and the screenshot path. Run `git status` again and say whether it matches the one from step 2; you changed no files. Never claim a criterion you did not drive. Say if the app would not build or install. Never edit code, push, approve or merge.
